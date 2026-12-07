@@ -1,0 +1,189 @@
+@model ROAR.Models.ClaimRequestViewModel
+@{
+    ViewData["Title"] = "Item Claim Request Form";
+}
+
+<style>
+    .claim-container {
+        max-width: 960px;
+    }
+    .page-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+        color: #111111;
+    }
+    .section-label {
+        font-size: 0.98rem;
+        font-weight: 500;
+        margin-bottom: 6px;
+        display: block;
+        color: #111111;
+    }
+    .summary-box {
+        border: 1.5px solid #222222;
+        border-radius: 4px;
+        background-color: #ffffff;
+        padding: 12px 14px;
+        margin-bottom: 20px;
+        display: grid;
+        grid-template-columns: 1.6fr 1fr 0.8fr;
+        gap: 8px 16px;
+        font-size: 0.98rem;
+        line-height: 1.4;
+    }
+    .roar-input {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        padding: 7px 14px;
+        font-size: 0.95rem;
+        background-color: #ffffff;
+        color: #111111;
+        width: 100%;
+        max-width: 440px;
+    }
+    .roar-input:focus {
+        border-color: #FDB913;
+        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        outline: none;
+    }
+    .helper-subtext {
+        font-size: 0.72rem;
+        color: #333333;
+        margin-top: 3px;
+        margin-left: 4px;
+    }
+    .roar-textarea {
+        border: 1.5px solid #222222;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 0.95rem;
+        background-color: #ffffff;
+        color: #111111;
+        width: 100%;
+        min-height: 115px;
+        resize: vertical;
+    }
+    .roar-textarea:focus {
+        border-color: #FDB913;
+        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        outline: none;
+    }
+    .note-box {
+        border: 1.5px solid #222222;
+        border-radius: 4px;
+        background-color: #ffffff;
+        padding: 12px 14px;
+        margin-top: 22px;
+        font-size: 0.96rem;
+        line-height: 1.38;
+        color: #111111;
+    }
+    .form-footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+        margin-top: 22px;
+    }
+    .btn-roar-action {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #111111;
+        font-size: 0.98rem;
+        font-weight: 500;
+        padding: 7px 18px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .btn-roar-action:hover {
+        background-color: #FDB913;
+        color: #111111;
+        border-color: #111111;
+    }
+    .btn-roar-cancel:hover {
+        background-color: #eeeeee;
+        color: #111111;
+    }
+    @@media (max-width: 768px) {
+        .summary-box {
+            grid-template-columns: 1fr;
+        }
+        .roar-input {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div class="claim-container">
+    <h1 class="page-title">Item Claim Request Form</h1>
+
+    <label class="section-label">Claimed Item Summary</label>
+    <div class="summary-box">
+        <div>
+            <div>Item Name: @Model.ItemName</div>
+            <div>Category: @Model.CategoryName</div>
+            <div>Condition: @Model.ConditionName</div>
+            <div>
+                Listed By: @Model.OwnerName
+                @if (!string.IsNullOrEmpty(Model.OwnerEmail))
+                {
+                    <span>(@Model.OwnerEmail)</span>
+                }
+            </div>
+        </div>
+
+        <div>
+            <div>&nbsp;</div>
+            <div>Quantity: @Model.Quantity</div>
+            <div>Type: @Model.ListingTypeName</div>
+        </div>
+
+        <div class="d-flex flex-column justify-content-center">
+            <div>Status: @Model.StatusName</div>
+        </div>
+    </div>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+    <form asp-controller="ItemListings" asp-action="Claim" method="post">
+        <input type="hidden" asp-for="ListingID" />
+
+        <!-- Your UST Email Address -->
+        <div class="mb-3">
+            <label asp-for="ClaimerEmail" class="section-label">Your UST Email Address:</label>
+            <input asp-for="ClaimerEmail" class="roar-input" placeholder="name.college@ust.edu.ph" required />
+            <div class="helper-subtext">(Must be a valid @@ust.edu.ph email address)</div>
+            <span asp-validation-for="ClaimerEmail" class="text-danger small d-block"></span>
+        </div>
+
+        <!-- Contact Number -->
+        <div class="mb-3">
+            <label asp-for="ContactNumber" class="section-label">Contact Number:</label>
+            <input asp-for="ContactNumber" class="roar-input" placeholder="09XX XXX XXXX" required />
+            <span asp-validation-for="ContactNumber" class="text-danger small d-block"></span>
+        </div>
+
+        <!-- Message / Note to Owner -->
+        <div class="mb-3">
+            <label asp-for="Message" class="section-label">Message / Note to Owner</label>
+            <textarea asp-for="Message" class="roar-textarea"></textarea>
+            <span asp-validation-for="Message" class="text-danger small d-block"></span>
+        </div>
+
+        <!-- Note Box -->
+        <div class="note-box">
+            NOTE: Once submitted, the item owner will review your claim request and contact you directly via your UST Email or MS Teams to coordinate pickup/meetup details.
+        </div>
+
+        <!-- Bottom Action Buttons -->
+        <div class="form-footer-actions">
+            <button type="submit" class="btn-roar-action">Confirm Claim</button>
+            <a asp-controller="ItemListings" asp-action="Index" class="btn-roar-action btn-roar-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
