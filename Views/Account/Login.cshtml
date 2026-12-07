@@ -12,108 +12,181 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <style>
         body {
-            background-color: #ffffff;
-            color: #111111;
+            position: relative;
+            color: #1a1a1a;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 20px;
             margin: 0;
+            overflow-x: hidden;
         }
-        .login-container {
+
+        /* Dimmed & slightly desaturated UST Main Building background */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                linear-gradient(rgba(72, 72, 75, 0.62), rgba(89, 89, 98, 0.72)),
+                url('/images/ust.jpg') center center / cover no-repeat;
+            filter: saturate(65%) brightness(0.92);
+            z-index: -1;
+        }
+
+        .login-card {
+            background-color: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(6px);
             width: 100%;
-            max-width: 620px;
-            padding: 24px;
+            max-width: 460px;
+            padding: 40px 36px;
+            border-radius: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            border-top: 6px solid #FDB913;
         }
+
+        .brand-pill {
+            display: inline-block;
+            background-color: #FFF4D2;
+            color: #9A6700;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
         .brand-title {
-            font-size: 2.35rem;
-            font-weight: 400;
-            line-height: 1.25;
-            text-align: center;
-            margin-bottom: 14px;
-        }
-        .subtitle {
-            font-size: 1.45rem;
-            font-weight: 400;
-            text-align: center;
-            margin-bottom: 44px;
-        }
-        .form-wrapper {
-            max-width: 440px;
-            margin: 0 auto;
-        }
-        .form-label {
-            font-size: 0.95rem;
+            font-size: 1.55rem;
+            font-weight: 800;
+            line-height: 1.3;
+            color: #111111;
             margin-bottom: 6px;
         }
-        .roar-input {
-            border: 2px solid #111111;
-            border-radius: 0;
-            height: 44px;
-            box-shadow: none !important;
+
+        .brand-acronym {
+            font-size: 0.88rem;
+            color: #555555;
+            margin-bottom: 24px;
         }
+
+        .brand-acronym strong {
+            color: #111111;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #222222;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 6px;
+        }
+
+        .roar-input {
+            border: 1.5px solid #d6d9de;
+            border-radius: 10px;
+            height: 46px;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
         .roar-input:focus {
             border-color: #FDB913;
+            box-shadow: 0 0 0 3.5px rgba(253, 185, 19, 0.22);
         }
+
         .btn-roar-login {
-            border: 2px solid #111111;
-            border-radius: 8px;
-            background-color: #ffffff;
-            color: #111111;
-            font-size: 0.95rem;
-            font-weight: 500;
-            padding: 6px 18px;
-            transition: background-color 0.15s ease-in-out;
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 10px;
+            background-color: #111111;
+            color: #FDB913;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            margin-top: 8px;
+            transition: background-color 0.18s ease, transform 0.1s ease;
         }
+
         .btn-roar-login:hover {
             background-color: #FDB913;
             color: #111111;
         }
+
+        .btn-roar-login:active {
+            transform: scale(0.99);
+        }
+
+        .register-footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 0.875rem;
+            color: #666666;
+        }
+
         .register-link {
-            color: #0d6efd;
+            color: #b87d00;
+            font-weight: 700;
             text-decoration: none;
         }
+
         .register-link:hover {
+            color: #111111;
             text-decoration: underline;
         }
     </style>
 </head>
 <body>
-    <div class="login-container">
-        <h1 class="brand-title">
-            ROAR: Reuse, Offer, Acquire, Recycle<br />
-            for Thomasian Community!
-        </h1>
-        <h2 class="subtitle">Sign In to Your Account</h2>
-
-        <div class="form-wrapper">
-            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
-            {
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
-            }
-
-            <form asp-controller="Account" asp-action="Login" method="post">
-                <div class="mb-3">
-                    <label asp-for="UstEmail" class="form-label">UST Email</label>
-                    <input asp-for="UstEmail" class="form-control roar-input" autocomplete="username" />
-                    <span asp-validation-for="UstEmail" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-5">
-                    <label asp-for="Password" class="form-label">Password</label>
-                    <input asp-for="Password" type="password" class="form-control roar-input" autocomplete="current-password" />
-                    <span asp-validation-for="Password" class="text-danger small"></span>
-                </div>
-
-                <div class="d-flex justify-content-between align-items-center pt-2">
-                    <span class="small">
-                        Don’t have an account? Register <a asp-controller="Account" asp-action="Register" class="register-link">Here</a>
-                    </span>
-                    <button type="submit" class="btn btn-roar-login">Log In</button>
-                </div>
-            </form>
+    <div class="login-card">
+        <div class="text-center">
+            <span class="brand-pill">Thomasian Community Exchange</span>
+            <h1 class="brand-title">Welcome to ROAR</h1>
+            <p class="brand-acronym">
+                <strong>R</strong>euse, <strong>O</strong>ffer, <strong>A</strong>cquire, <strong>R</strong>ecycle
+            </p>
         </div>
+
+        <h2 class="subtitle text-center">Sign In to Your Account</h2>
+
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+        {
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
+        }
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            <div class="mb-3">
+                <label asp-for="UstEmail" class="form-label">UST Email</label>
+                <input asp-for="UstEmail" class="form-control roar-input" placeholder="name.college@ust.edu.ph" autocomplete="username" />
+                <span asp-validation-for="UstEmail" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label">Password</label>
+                <input asp-for="Password" type="password" class="form-control roar-input" placeholder="Enter your password" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-roar-login">Log In</button>
+
+            <div class="register-footer">
+                Don’t have an account?
+                <a asp-controller="Account" asp-action="Register" class="register-link">Register Here</a>
+            </div>
+        </form>
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
