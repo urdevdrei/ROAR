@@ -6,52 +6,119 @@
 
 <style>
     .edit-profile-container {
-        max-width: 680px;
-    }
-    .page-title {
-        font-size: 1.2rem;
-        font-weight: 600;
-        margin-bottom: 18px;
-        color: #111111;
-    }
-    .field-label {
-        font-size: 0.98rem;
-        font-weight: 500;
-        margin-bottom: 6px;
-        display: block;
-    }
-    .roar-input {
-        border: 1.5px solid #222222;
-        border-radius: 8px;
-        padding: 7px 14px;
-        font-size: 0.95rem;
         width: 100%;
     }
-    .roar-input:focus {
+    .page-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin-bottom: 18px;
+        color: #111111;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .page-title::before {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 22px;
+        background-color: #FDB913;
+        border-radius: 4px;
+    }
+    .edit-profile-panel {
+        background-color: #fafafa;
+        border: 1px solid #e6e8ec;
+        border-radius: 14px;
+        padding: 24px 28px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .field-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+    }
+    .field-label {
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: #222222;
+        margin-bottom: 0;
+        display: block;
+    }
+    .readonly-pill {
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        background-color: #e9ecef;
+        color: #555555;
+        padding: 2px 9px;
+        border-radius: 999px;
+    }
+    .roar-input {
+        border: 1.5px solid #d4d7dd;
+        border-radius: 10px;
+        padding: 9px 15px;
+        font-size: 0.95rem;
+        background-color: #ffffff;
+        color: #111111;
+        width: 100%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .roar-input:hover:not([readonly]) {
+        border-color: #111111;
+    }
+    .roar-input:focus:not([readonly]) {
         border-color: #FDB913;
-        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        box-shadow: 0 0 0 3.5px rgba(253, 185, 19, 0.25);
         outline: none;
+    }
+    .roar-input[readonly] {
+        background-color: #f1f3f5;
+        border-color: #dee2e6;
+        color: #555555;
+        cursor: not-allowed;
+        box-shadow: none;
     }
     .form-footer-actions {
         display: flex;
         justify-content: flex-end;
-        gap: 16px;
-        margin-top: 22px;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #e6e8ec;
     }
-    .btn-roar-action {
+    .btn-save-profile {
+        border: none;
+        border-radius: 8px;
+        background-color: #FDB913;
+        color: #111111;
+        font-size: 0.95rem;
+        font-weight: 700;
+        padding: 9px 22px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .btn-save-profile:hover {
+        background-color: #e5a50a;
+        color: #111111;
+    }
+    .btn-cancel-profile {
         border: 1.5px solid #222222;
         border-radius: 8px;
         background-color: #ffffff;
         color: #111111;
-        font-size: 0.98rem;
-        font-weight: 500;
-        padding: 7px 18px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 8px 20px;
         text-decoration: none;
-        transition: all 0.15s ease;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .btn-roar-action:hover {
-        background-color: #FDB913;
-        color: #111111;
+    .btn-cancel-profile:hover {
+        background-color: #111111;
+        color: #ffffff;
     }
 </style>
 
@@ -60,27 +127,34 @@
 
     <div asp-validation-summary="All" class="text-danger small mb-2"></div>
 
-    <form asp-controller="Account" asp-action="EditProfile" method="post">
+    <form asp-controller="Account" asp-action="EditProfile" method="post" class="edit-profile-panel">
         @Html.AntiForgeryToken()
 
         <div class="mb-3">
-            <label class="field-label">UST Email (Read-only):</label>
-            <input type="text" class="roar-input bg-light" value="@Model.UstEmail" readonly />
+            <div class="field-label-row">
+                <label class="field-label">UST Email</label>
+                <span class="readonly-pill">Read-only</span>
+            </div>
+            <input type="text" class="roar-input" value="@Model.UstEmail" readonly />
         </div>
 
         <div class="mb-3">
-            <label for="FullName" class="field-label">Full Name:</label>
+            <div class="field-label-row">
+                <label for="FullName" class="field-label">Full Name:</label>
+            </div>
             <input type="text" id="FullName" name="FullName" class="roar-input" value="@Model.FullName" required />
         </div>
 
-        <div class="mb-3">
-            <label for="StudentNumber" class="field-label">Student Number:</label>
+        <div class="mb-2">
+            <div class="field-label-row">
+                <label for="StudentNumber" class="field-label">Student Number:</label>
+            </div>
             <input type="text" id="StudentNumber" name="StudentNumber" class="roar-input" value="@Model.StudentNumber" required />
         </div>
 
         <div class="form-footer-actions">
-            <button type="submit" class="btn-roar-action">Save Changes</button>
-            <a asp-controller="Account" asp-action="Profile" class="btn-roar-action">Cancel</a>
+            <a asp-controller="Account" asp-action="Profile" class="btn-cancel-profile">Cancel</a>
+            <button type="submit" class="btn-save-profile">Save Changes</button>
         </div>
     </form>
 </div>

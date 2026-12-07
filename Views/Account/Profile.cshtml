@@ -6,97 +6,229 @@
 
 <style>
     .summary-container {
-        max-width: 980px;
+        width: 100%;
     }
     .page-title {
-        font-size: 1.2rem;
-        font-weight: 600;
+        font-size: 1.25rem;
+        font-weight: 800;
         margin-bottom: 18px;
         color: #111111;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .page-title::before {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 22px;
+        background-color: #FDB913;
+        border-radius: 4px;
+    }
+    .section-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
     }
     .section-heading {
         font-size: 1rem;
-        font-weight: 500;
-        margin-bottom: 6px;
+        font-weight: 700;
         color: #111111;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .count-pill {
+        background-color: rgba(253, 185, 19, 0.22);
+        color: #8a5d00;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 2px 10px;
+        border-radius: 999px;
     }
     .roar-panel {
-        border: 1.5px solid #222222;
-        border-radius: 4px;
-        background-color: #ffffff;
-        padding: 14px 16px;
+        border: 1px solid #e6e8ec;
+        border-radius: 14px;
+        background-color: #fafafa;
+        padding: 18px 22px;
         margin-bottom: 22px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
     .profile-panel {
-        font-size: 1rem;
-        line-height: 1.42;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 14px 24px;
+        font-size: 0.96rem;
+        line-height: 1.45;
+        background-color: #ffffff;
+        border-left: 5px solid #FDB913;
+    }
+    .profile-field-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #666666;
+        display: block;
+        margin-bottom: 2px;
+    }
+    .profile-field-value {
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: #111111;
+    }
+    .verified-badge {
+        display: inline-block;
+        background-color: #e8f5e9;
+        color: #2e7d32;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
     }
     .list-panel {
         min-height: 145px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .list-panel.has-items {
+        justify-content: flex-start;
+        background-color: #ffffff;
+    }
+    .empty-state-inner {
+        border: 1.5px dashed #d6d9de;
+        border-radius: 10px;
+        padding: 28px 20px;
+        text-align: center;
+        color: #666666;
+        font-size: 0.94rem;
     }
     .listing-row {
         display: grid;
         grid-template-columns: 1.5fr 1.1fr 1fr auto;
         align-items: center;
         gap: 12px;
-        padding: 6px 0;
-        font-size: 0.98rem;
+        padding: 12px 6px;
+        font-size: 0.95rem;
+        border-bottom: 1px solid #eeeeee;
+    }
+    .listing-row:last-child {
+        border-bottom: none;
+        padding-bottom: 4px;
+    }
+    .listing-row:first-child {
+        padding-top: 4px;
+    }
+    .listing-title-cell {
+        font-weight: 700;
+        color: #111111;
     }
     .row-actions {
         display: flex;
-        gap: 14px;
+        gap: 10px;
         justify-content: flex-end;
     }
     .btn-inline-action {
         border: 1.5px solid #222222;
-        border-radius: 7px;
+        border-radius: 8px;
         background-color: #ffffff;
         color: #111111;
-        font-size: 0.94rem;
-        font-weight: 500;
-        padding: 3px 12px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        padding: 5px 14px;
         text-decoration: none;
+        cursor: pointer;
         transition: all 0.15s ease;
     }
     .btn-inline-action:hover {
         background-color: #FDB913;
         color: #111111;
-        border-color: #111111;
+        border-color: #FDB913;
+    }
+    .btn-inline-danger {
+        border-color: #d4d7dd;
+        color: #b91c1c;
     }
     .btn-inline-danger:hover {
-        background-color: #ffdddd;
-        color: #a10000;
-        border-color: #a10000;
+        background-color: #fee2e2;
+        color: #991b1b;
+        border-color: #ef4444;
     }
     .page-footer-actions {
         display: flex;
         justify-content: flex-end;
-        gap: 18px;
-        margin-top: 10px;
+        gap: 12px;
+        margin-top: 8px;
     }
-    .btn-footer-action {
+    .btn-edit-profile {
+        border: none;
+        border-radius: 8px;
+        background-color: #FDB913;
+        color: #111111;
+        font-size: 0.95rem;
+        font-weight: 700;
+        padding: 9px 22px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .btn-edit-profile:hover {
+        background-color: #e5a50a;
+        color: #111111;
+    }
+    .btn-logout {
         border: 1.5px solid #222222;
         border-radius: 8px;
         background-color: #ffffff;
         color: #111111;
-        font-size: 0.98rem;
-        font-weight: 500;
-        padding: 7px 18px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 8px 20px;
         text-decoration: none;
         cursor: pointer;
         transition: all 0.15s ease;
     }
-    .btn-footer-action:hover {
-        background-color: #FDB913;
+    .btn-logout:hover {
+        background-color: #111111;
+        color: #ffffff;
+    }
+    .copy-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background-color: #f3f4f6;
+        border: 1px solid #d4d7dd;
+        border-radius: 9px;
+        padding: 9px 12px;
+        font-size: 0.92rem;
+        font-weight: 600;
         color: #111111;
-        border-color: #111111;
+    }
+    .btn-copy-pill {
+        border: 1.5px solid #111111;
+        border-radius: 999px;
+        background-color: #ffffff;
+        color: #111111;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+    }
+    .btn-copy-pill:hover {
+        background-color: #FDB913;
+        border-color: #FDB913;
     }
     @@media (max-width: 768px) {
         .listing-row {
             grid-template-columns: 1fr;
-            border-bottom: 1px solid #e0e0e0;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 8px;
         }
         .row-actions {
             justify-content: flex-start;
@@ -107,7 +239,7 @@
 <div class="summary-container">
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
             @TempData["SuccessMessage"]
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
@@ -116,29 +248,48 @@
     <h1 class="page-title">User Profile &amp; Activity Summary</h1>
 
     <!-- Section 1: Thomasian User Profile -->
-    <div class="section-heading">Thomasian User Profile</div>
+    <div class="section-header-row">
+        <div class="section-heading">Thomasian User Profile</div>
+    </div>
     <div class="roar-panel profile-panel">
-        <div>Full Name: @Model.FullName</div>
-        <div>UST Email: @Model.UstEmail</div>
-        <div>Student Number: @Model.StudentNumber</div>
-        <div>Account Status: @Model.AccountStatus</div>
+        <div>
+            <span class="profile-field-label">Full Name</span>
+            <span class="profile-field-value">@Model.FullName</span>
+        </div>
+        <div>
+            <span class="profile-field-label">UST Email</span>
+            <span class="profile-field-value">@Model.UstEmail</span>
+        </div>
+        <div>
+            <span class="profile-field-label">Student Number</span>
+            <span class="profile-field-value">@Model.StudentNumber</span>
+        </div>
+        <div>
+            <span class="profile-field-label">Account Status</span>
+            <span class="verified-badge">@Model.AccountStatus</span>
+        </div>
     </div>
 
     <!-- Section 2: My Posted Listing -->
-    <div class="section-heading">My Posted Listing (@Model.MyPostedListings.Count Item/s)</div>
-    <div class="roar-panel list-panel">
+    <div class="section-header-row">
+        <div class="section-heading">
+            My Posted Listing
+            <span class="count-pill">@Model.MyPostedListings.Count Item/s</span>
+        </div>
+    </div>
+    <div class="roar-panel list-panel @(Model.MyPostedListings.Count > 0 ? "has-items" : "")">
         @if (Model.MyPostedListings.Count == 0)
         {
-            <div class="text-muted small">You haven't posted any items yet.</div>
+            <div class="empty-state-inner">You haven't posted any items yet.</div>
         }
         else
         {
             @foreach (var item in Model.MyPostedListings)
             {
                 <div class="listing-row">
-                    <div>@item.ItemName</div>
-                    <div>Category: @(item.Category?.CategoryName ?? "Uncategorized")</div>
-                    <div>Status: @(string.IsNullOrEmpty(item.ListingStatus) ? "Available" : item.ListingStatus)</div>
+                    <div class="listing-title-cell">@item.ItemName</div>
+                    <div><strong>Category:</strong> @(item.Category?.CategoryName ?? "Uncategorized")</div>
+                    <div><strong>Status:</strong> @(string.IsNullOrEmpty(item.ListingStatus) ? "Available" : item.ListingStatus)</div>
                     <div class="row-actions">
                         <a asp-controller="ItemListings" asp-action="Edit" asp-route-id="@item.ListingID"
                            class="btn-inline-action">Edit</a>
@@ -151,31 +302,36 @@
     </div>
 
     <!-- Section 3: My Claim Requests -->
-    <div class="section-heading">My Claim Requests (@Model.MyClaimRequests.Count item/s)</div>
-    <div class="roar-panel list-panel">
+    <div class="section-header-row">
+        <div class="section-heading">
+            My Claim Requests
+            <span class="count-pill">@Model.MyClaimRequests.Count item/s</span>
+        </div>
+    </div>
+    <div class="roar-panel list-panel @(Model.MyClaimRequests.Count > 0 ? "has-items" : "")">
         @if (Model.MyClaimRequests.Count == 0)
         {
-            <div class="text-muted small">You haven't submitted any claim requests yet.</div>
+            <div class="empty-state-inner">You haven't submitted any claim requests yet.</div>
         }
         else
         {
             @foreach (var claim in Model.MyClaimRequests)
             {
                 <div class="listing-row">
-                    <div>@claim.ItemName</div>
-                    <div>Owner: @claim.OwnerName</div>
-                    <div>Claim Status: @claim.ClaimStatus</div>
+                    <div class="listing-title-cell">@claim.ItemName</div>
+                    <div><strong>Owner:</strong> @claim.OwnerName</div>
+                    <div><strong>Claim Status:</strong> @claim.ClaimStatus</div>
                     <div class="row-actions">
-                        @if (!string.IsNullOrEmpty(claim.OwnerEmail))
-                        {
-                            <a href="mailto:@claim.OwnerEmail?subject=ROAR%20Item%20Claim:%20@Uri.EscapeDataString(claim.ItemName)"
-                               class="btn-inline-action">Contact Owner</a>
-                        }
-                        else
-                        {
-                            <a asp-controller="ItemListings" asp-action="Claim" asp-route-id="@claim.ListingID"
-                               class="btn-inline-action">Contact Owner</a>
-                        }
+                        <button type="button"
+                                class="btn-inline-action"
+                                data-bs-toggle="modal"
+                                data-bs-target="#contactOwnerModal"
+                                data-item-name="@claim.ItemName"
+                                data-owner-name="@claim.OwnerName"
+                                data-owner-email="@(claim.OwnerEmail ?? "")"
+                                data-claim-status="@claim.ClaimStatus">
+                            Contact Owner
+                        </button>
                     </div>
                 </div>
             }
@@ -184,10 +340,108 @@
 
     <!-- Bottom Action Buttons -->
     <div class="page-footer-actions">
-        <a asp-controller="Account" asp-action="EditProfile" class="btn-footer-action">Edit Profile</a>
+        <a asp-controller="Account" asp-action="EditProfile" class="btn-edit-profile">Edit Profile</a>
         <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline m-0">
             @Html.AntiForgeryToken()
-            <button type="submit" class="btn-footer-action">Logout</button>
+            <button type="submit" class="btn-logout">Logout</button>
         </form>
     </div>
 </div>
+
+<!-- Contact Owner Modal -->
+<div class="modal fade" id="contactOwnerModal" tabindex="-1" aria-labelledby="contactOwnerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content roar-modal-content">
+            <div class="modal-header roar-modal-header">
+                <h5 class="modal-title roar-modal-title" id="contactOwnerModalLabel">Contact Item Owner</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body roar-modal-body">
+                <div class="roar-info-card mb-3">
+                    <div class="roar-info-title" id="modalItemName">Item Name</div>
+                    <p class="roar-info-desc">
+                        <strong>Owner:</strong> <span id="modalOwnerName">Owner Name</span> &bull;
+                        <strong>Status:</strong> <span id="modalClaimStatus">Pending</span>
+                    </p>
+                </div>
+
+                <div class="mb-3">
+                    <label class="profile-field-label">Owner's UST Email Address</label>
+                    <div class="copy-box">
+                        <span id="modalOwnerEmailText">owner@ust.edu.ph</span>
+                        <button type="button" class="btn-copy-pill" id="copyOwnerEmailBtn">Copy Email</button>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="profile-field-label">Ready-to-Send Meetup Message</label>
+                    <textarea id="modalMessageTemplate" class="form-control" rows="4" style="border-radius: 10px; font-size: 0.88rem;"></textarea>
+                    <div class="d-flex justify-content-end mt-2">
+                        <button type="button" class="btn-copy-pill" id="copyMessageBtn">Copy Message</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0 pb-3 px-4 d-flex justify-content-between">
+                <a id="gmailComposeLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-inline-action">
+                    Open in Gmail Web
+                </a>
+                <button type="button" class="btn-modal-gold" data-bs-dismiss="modal">Done</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const contactModal = document.getElementById('contactOwnerModal');
+        const copyEmailBtn = document.getElementById('copyOwnerEmailBtn');
+        const copyMessageBtn = document.getElementById('copyMessageBtn');
+
+        if (contactModal) {
+            contactModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const itemName = button.getAttribute('data-item-name') || 'Listed Item';
+                const ownerName = button.getAttribute('data-owner-name') || 'Fellow Thomasian';
+                const ownerEmail = button.getAttribute('data-owner-email') || '';
+                const claimStatus = button.getAttribute('data-claim-status') || 'Pending';
+
+                document.getElementById('modalItemName').textContent = itemName;
+                document.getElementById('modalOwnerName').textContent = ownerName;
+                document.getElementById('modalClaimStatus').textContent = claimStatus;
+
+                const emailDisplay = ownerEmail ? ownerEmail : 'Email not provided on listing';
+                document.getElementById('modalOwnerEmailText').textContent = emailDisplay;
+                copyEmailBtn.style.display = ownerEmail ? 'inline-block' : 'none';
+
+                const subject = `ROAR Campus Reuse Claim: ${itemName}`;
+                const body = `Hi ${ownerName},\n\nI submitted a claim request on ROAR for "${itemName}". Let me know what time and UST campus spot (e.g., Library Lobby, Tan Yan Kee, or Frassati) works best for pickup!\n\nThank you,\n@Model.FullName`;
+                document.getElementById('modalMessageTemplate').value = body;
+
+                const gmailLink = document.getElementById('gmailComposeLink');
+                if (ownerEmail) {
+                    gmailLink.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(ownerEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                    gmailLink.style.display = 'inline-block';
+                } else {
+                    gmailLink.style.display = 'none';
+                }
+
+                copyEmailBtn.textContent = 'Copy Email';
+                copyMessageBtn.textContent = 'Copy Message';
+            });
+
+            copyEmailBtn.addEventListener('click', function () {
+                const email = document.getElementById('modalOwnerEmailText').textContent;
+                navigator.clipboard.writeText(email);
+                this.textContent = 'Copied!';
+                setTimeout(() => this.textContent = 'Copy Email', 1800);
+            });
+
+            copyMessageBtn.addEventListener('click', function () {
+                const msg = document.getElementById('modalMessageTemplate').value;
+                navigator.clipboard.writeText(msg);
+                this.textContent = 'Copied!';
+                setTimeout(() => this.textContent = 'Copy Message', 1800);
+            });
+        }
+    </script>
+}

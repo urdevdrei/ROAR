@@ -6,53 +6,143 @@
 
 <style>
     .edit-container {
-        max-width: 780px;
+        width: 100%;
     }
     .page-title {
-        font-size: 1.2rem;
-        font-weight: 600;
+        font-size: 1.25rem;
+        font-weight: 800;
         margin-bottom: 18px;
         color: #111111;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .page-title::before {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 22px;
+        background-color: #FDB913;
+        border-radius: 4px;
+    }
+    .edit-panel {
+        background-color: #fafafa;
+        border: 1px solid #e6e8ec;
+        border-radius: 14px;
+        padding: 24px 28px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
     .field-label {
-        font-size: 0.98rem;
-        font-weight: 500;
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: #222222;
         margin-bottom: 6px;
         display: block;
     }
     .roar-input {
-        border: 1.5px solid #222222;
-        border-radius: 8px;
-        padding: 7px 14px;
-        font-size: 0.95rem;
+        border: 1.5px solid #d4d7dd;
+        border-radius: 10px;
+        padding: 9px 15px;
+        font-size: 0.94rem;
+        background-color: #ffffff;
+        color: #111111;
         width: 100%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .roar-input:hover {
+        border-color: #111111;
     }
     .roar-input:focus {
         border-color: #FDB913;
-        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        box-shadow: 0 0 0 3.5px rgba(253, 185, 19, 0.25);
+        outline: none;
+    }
+    .roar-select {
+        border: 1.5px solid #d4d7dd;
+        border-radius: 999px;
+        padding: 8px 38px 8px 18px;
+        font-size: 0.93rem;
+        font-weight: 500;
+        background-color: #ffffff;
+        color: #111111;
+        width: 100%;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .roar-select:hover {
+        border-color: #111111;
+        background-color: #fffdf7;
+    }
+    .roar-select:focus {
+        border-color: #FDB913;
+        box-shadow: 0 0 0 3.5px rgba(253, 185, 19, 0.25);
+        outline: none;
+    }
+    .qty-pill-input {
+        border-radius: 999px;
+        padding-left: 18px;
+    }
+    .roar-textarea {
+        border: 1.5px solid #d4d7dd;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 0.94rem;
+        background-color: #ffffff;
+        color: #111111;
+        min-height: 120px;
+        resize: vertical;
+        width: 100%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .roar-textarea:hover {
+        border-color: #111111;
+    }
+    .roar-textarea:focus {
+        border-color: #FDB913;
+        box-shadow: 0 0 0 3.5px rgba(253, 185, 19, 0.25);
         outline: none;
     }
     .form-footer-actions {
         display: flex;
         justify-content: flex-end;
-        gap: 16px;
-        margin-top: 20px;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #e6e8ec;
     }
-    .btn-roar-action {
+    .btn-save-listing {
+        border: none;
+        border-radius: 8px;
+        background-color: #FDB913;
+        color: #111111;
+        font-size: 0.95rem;
+        font-weight: 700;
+        padding: 9px 22px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .btn-save-listing:hover {
+        background-color: #e5a50a;
+        color: #111111;
+    }
+    .btn-cancel-listing {
         border: 1.5px solid #222222;
         border-radius: 8px;
         background-color: #ffffff;
         color: #111111;
-        font-size: 0.98rem;
-        font-weight: 500;
-        padding: 7px 18px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 8px 20px;
         text-decoration: none;
-        cursor: pointer;
-        transition: all 0.15s ease;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .btn-roar-action:hover {
-        background-color: #FDB913;
-        color: #111111;
+    .btn-cancel-listing:hover {
+        background-color: #111111;
+        color: #ffffff;
     }
 </style>
 
@@ -61,7 +151,7 @@
 
     <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
 
-    <form asp-controller="ItemListings" asp-action="Edit" method="post">
+    <form asp-controller="ItemListings" asp-action="Edit" method="post" class="edit-panel">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="ListingID" />
         <input type="hidden" asp-for="UserID" />
@@ -76,42 +166,40 @@
         <div class="row g-3 mb-3">
             <div class="col-md-4">
                 <label asp-for="CategoryID" class="field-label">Category:</label>
-                <select asp-for="CategoryID" asp-items="ViewBag.CategoryID" class="roar-input"></select>
+                <select asp-for="CategoryID" asp-items="ViewBag.CategoryID" class="form-select roar-select"></select>
             </div>
             <div class="col-md-4">
                 <label asp-for="ListingTypeID" class="field-label">Listing Type:</label>
-                <select asp-for="ListingTypeID" asp-items="ViewBag.ListingTypeID" class="roar-input"></select>
+                <select asp-for="ListingTypeID" asp-items="ViewBag.ListingTypeID" class="form-select roar-select"></select>
             </div>
             <div class="col-md-4">
                 <label asp-for="ItemConditionID" class="field-label">Condition:</label>
-                <select asp-for="ItemConditionID" asp-items="ViewBag.ItemConditionID" class="roar-input"></select>
+                <select asp-for="ItemConditionID" asp-items="ViewBag.ItemConditionID" class="form-select roar-select"></select>
             </div>
         </div>
 
         <div class="row g-3 mb-3">
             <div class="col-md-6">
                 <label asp-for="Quantity" class="field-label">Quantity:</label>
-                <input asp-for="Quantity" type="number" min="1" class="roar-input" required />
+                <input asp-for="Quantity" type="number" min="1" class="roar-input qty-pill-input" required />
             </div>
             <div class="col-md-6">
                 <label asp-for="ListingStatus" class="field-label">Status:</label>
-                <select asp-for="ListingStatus" class="roar-input">
+                <select asp-for="ListingStatus" class="form-select roar-select">
                     <option value="Available">Available</option>
                     <option value="Claimed">Claimed</option>
                 </select>
             </div>
         </div>
 
-        <div class="mb-3">
+        <div class="mb-2">
             <label asp-for="Description" class="field-label">Description:</label>
-            <textarea asp-for="Description" rows="4" class="roar-input"></textarea>
+            <textarea asp-for="Description" rows="4" class="roar-textarea"></textarea>
         </div>
 
         <div class="form-footer-actions">
-            <button type="submit" class="btn-roar-action">Save Changes</button>
-            <a asp-controller="Account" asp-action="Profile" class="btn-roar-action">Cancel</a>
+            <a asp-controller="Account" asp-action="Profile" class="btn-cancel-listing">Cancel</a>
+            <button type="submit" class="btn-save-listing">Save Changes</button>
         </div>
     </form>
 </div>
-
---new

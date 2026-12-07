@@ -181,6 +181,7 @@
             text-decoration: none;
             margin-left: 28px;
             font-weight: 500;
+            cursor: pointer;
         }
         .roar-footer-links a:hover {
             text-decoration: underline;
@@ -189,6 +190,77 @@
             margin-top: 14px;
             font-size: 0.78rem;
             color: #dddddd;
+        }
+
+        /* Footer Info Modals */
+        .roar-modal-content {
+            border: none;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+        }
+        .roar-modal-header {
+            background-color: var(--roar-black);
+            color: #ffffff;
+            border-bottom: 2px solid var(--roar-gold);
+            padding: 16px 22px;
+        }
+        .roar-modal-title {
+            font-weight: 800;
+            font-size: 1.08rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .roar-modal-title::before {
+            content: "";
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background-color: var(--roar-gold);
+            border-radius: 3px;
+        }
+        .roar-modal-body {
+            background-color: #ffffff;
+            padding: 20px 24px;
+            font-size: 0.94rem;
+            color: #222222;
+        }
+        .roar-info-card {
+            background-color: #fafafa;
+            border: 1px solid #e6e8ec;
+            border-left: 4px solid var(--roar-gold);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+        }
+        .roar-info-card:last-child {
+            margin-bottom: 0;
+        }
+        .roar-info-title {
+            font-weight: 700;
+            color: var(--roar-black);
+            margin-bottom: 3px;
+            font-size: 0.95rem;
+        }
+        .roar-info-desc {
+            color: #555555;
+            font-size: 0.88rem;
+            margin: 0;
+            line-height: 1.45;
+        }
+        .btn-modal-gold {
+            background-color: var(--roar-gold);
+            color: var(--roar-black);
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 18px;
+            font-size: 0.9rem;
+        }
+        .btn-modal-gold:hover {
+            background-color: #e5a50a;
+            color: var(--roar-black);
         }
     </style>
 </head>
@@ -297,9 +369,9 @@
                 <span>Campus reuse. Shared by Thomasians.</span>
             </div>
             <div class="roar-footer-links">
-                <a href="#">Guidelines</a>
+                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#guidelinesModal">Guidelines</a>
                 <a asp-controller="ItemListings" asp-action="Index">Categories</a>
-                <a href="#">Campus Drop-off</a>
+                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#dropoffModal">Campus Drop-off</a>
             </div>
         </div>
         <div class="d-flex flex-wrap justify-content-between align-items-center roar-footer-bottom">
@@ -307,6 +379,72 @@
             <span>University of Santo Tomas campus community</span>
         </div>
     </footer>
+
+    <!-- Modal 1: ROAR Community Guidelines -->
+    <div class="modal fade" id="guidelinesModal" tabindex="-1" aria-labelledby="guidelinesModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content roar-modal-content">
+                <div class="modal-header roar-modal-header">
+                    <h5 class="modal-title roar-modal-title" id="guidelinesModalLabel">ROAR Campus Reuse Guidelines</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body roar-modal-body">
+                    <div class="roar-info-card">
+                        <div class="roar-info-title">1. Verified Thomasians Only</div>
+                        <p class="roar-info-desc">All listings and claims are exclusively for active UST students and faculty using verified <code>@@ust.edu.ph</code> accounts.</p>
+                    </div>
+                    <div class="roar-info-card">
+                        <div class="roar-info-title">2. Honest Condition &amp; Clear Photos</div>
+                        <p class="roar-info-desc">Upload actual photos of your textbooks, uniforms, lab coats, or supplies and accurately state their condition before listing.</p>
+                    </div>
+                    <div class="roar-info-card">
+                        <div class="roar-info-title">3. Safe On-Campus Handovers</div>
+                        <p class="roar-info-desc">Always coordinate item handovers inside well-lit, populated UST campus areas during official school hours.</p>
+                    </div>
+                    <div class="roar-info-card">
+                        <div class="roar-info-title">4. Allowed Campus Items Only</div>
+                        <p class="roar-info-desc">Academic materials, Type A/B uniforms, drafting tools, and dorm essentials are welcome. Prohibited or hazardous items are strictly disallowed.</p>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0 pb-3 px-4">
+                    <button type="button" class="btn-modal-gold" data-bs-dismiss="modal">Got It</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: UST Campus Drop-off & Meetup Points -->
+    <div class="modal fade" id="dropoffModal" tabindex="-1" aria-labelledby="dropoffModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content roar-modal-content">
+                <div class="modal-header roar-modal-header">
+                    <h5 class="modal-title roar-modal-title" id="dropoffModalLabel">Recommended UST Campus Drop-off Points</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body roar-modal-body">
+                    <div class="roar-info-card">
+                        <div class="roar-info-title">Miguel de Benavides Library Lobby</div>
+                        <p class="roar-info-desc">Ideal for textbooks, reviewers, and study guides. Open Monday to Saturday, 8:00 AM – 7:00 PM.</p>
+                    </div>
+                    <div class="roar-info-card">
+                        <div class="roar-info-title">Tan Yan Kee Student Center (Ground Floor)</div>
+                        <p class="roar-info-desc">Central meetup point for org supplies, electronics, and general student gear near the Plaza Mayor area.</p>
+                    </div>
+                    <div class="roar-info-card">
+                        <div class="roar-info-title">UST Carpark &amp; Quadricentennial Pavilion Walkways</div>
+                        <p class="roar-info-desc">Convenient daytime handover spots for bulkier items, drafting tubes, and PE/NSTP uniforms.</p>
+                    </div>
+                    <div class="roar-info-card">
+                        <div class="roar-info-title">Building Lobbies (Frassati, Roque Ruaño, St. Raymund's)</div>
+                        <p class="roar-info-desc">Coordinate directly via UST email after claiming an item to pick your college building lobby between classes.</p>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0 pb-3 px-4">
+                    <button type="button" class="btn-modal-gold" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

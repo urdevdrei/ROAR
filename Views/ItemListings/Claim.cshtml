@@ -6,101 +6,156 @@
 
 <style>
     .claim-container {
-        max-width: 980px;
+        width: 100%;
     }
     .page-title {
-        font-size: 1.2rem;
-        font-weight: 600;
+        font-size: 1.25rem;
+        font-weight: 800;
         margin-bottom: 18px;
         color: #111111;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .page-title::before {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 22px;
+        background-color: #FDB913;
+        border-radius: 4px;
     }
     .section-heading {
-        font-size: 1rem;
-        font-weight: 500;
-        margin-bottom: 6px;
+        font-size: 0.98rem;
+        font-weight: 700;
+        margin-bottom: 8px;
         color: #111111;
     }
     .roar-summary-box {
-        border: 1.5px solid #222222;
-        border-radius: 4px;
+        border: 1px solid #e6e8ec;
+        border-left: 5px solid #FDB913;
+        border-radius: 14px;
         background-color: #ffffff;
-        padding: 14px 18px;
-        margin-bottom: 20px;
+        padding: 18px 22px;
+        margin-bottom: 22px;
         display: grid;
-        grid-template-columns: 1.5fr 1.2fr 0.9fr;
-        gap: 10px;
-        font-size: 0.98rem;
-        line-height: 1.48;
+        grid-template-columns: 1.5fr 1.1fr 0.9fr;
+        gap: 14px 24px;
+        font-size: 0.96rem;
+        line-height: 1.55;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .status-pill {
+        display: inline-block;
+        background-color: #e8f5e9;
+        color: #2e7d32;
+        font-size: 0.82rem;
+        font-weight: 700;
+        padding: 2px 10px;
+        border-radius: 999px;
+    }
+    .claim-form-panel {
+        background-color: #fafafa;
+        border: 1px solid #e6e8ec;
+        border-radius: 14px;
+        padding: 24px 28px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
     .field-label {
-        font-size: 0.98rem;
-        font-weight: 500;
+        font-size: 0.94rem;
+        font-weight: 600;
         margin-bottom: 6px;
         display: block;
-        color: #111111;
+        color: #222222;
     }
     .roar-input {
-        border: 1.5px solid #222222;
-        border-radius: 7px;
-        padding: 7px 14px;
+        border: 1.5px solid #d4d7dd;
+        border-radius: 10px;
+        padding: 9px 15px;
         font-size: 0.95rem;
         background-color: #ffffff;
         color: #111111;
         width: 100%;
-        max-width: 460px;
+        max-width: 480px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .roar-input:hover, .roar-textarea:hover {
+        border-color: #111111;
     }
     .roar-input:focus, .roar-textarea:focus {
         border-color: #FDB913;
-        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        box-shadow: 0 0 0 3.5px rgba(253, 185, 19, 0.25);
         outline: none;
     }
     .helper-hint {
         font-size: 0.78rem;
-        color: #333333;
-        margin-top: 3px;
+        color: #666666;
+        margin-top: 5px;
         display: block;
     }
     .roar-textarea {
-        border: 1.5px solid #222222;
-        border-radius: 8px;
-        padding: 12px 14px;
+        border: 1.5px solid #d4d7dd;
+        border-radius: 12px;
+        padding: 12px 16px;
         font-size: 0.95rem;
         background-color: #ffffff;
         color: #111111;
         width: 100%;
         min-height: 115px;
+        resize: vertical;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .roar-note-box {
-        border: 1.5px solid #222222;
-        border-radius: 6px;
-        background-color: #ffffff;
-        padding: 12px 16px;
+        border: 1px solid #f3d27a;
+        border-left: 4px solid #FDB913;
+        border-radius: 10px;
+        background-color: #fffdf5;
+        color: #333333;
+        padding: 13px 18px;
         margin-top: 18px;
-        margin-bottom: 18px;
-        font-size: 0.96rem;
-        line-height: 1.45;
+        font-size: 0.92rem;
+        line-height: 1.5;
     }
     .form-footer-actions {
         display: flex;
         justify-content: flex-end;
-        gap: 18px;
+        gap: 12px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid #e6e8ec;
     }
-    .btn-roar-action {
+    .btn-confirm-claim {
+        border: none;
+        border-radius: 8px;
+        background-color: #FDB913;
+        color: #111111;
+        font-size: 0.95rem;
+        font-weight: 700;
+        padding: 9px 22px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .btn-confirm-claim:hover {
+        background-color: #e5a50a;
+        color: #111111;
+    }
+    .btn-cancel-claim {
         border: 1.5px solid #222222;
         border-radius: 8px;
         background-color: #ffffff;
         color: #111111;
-        font-size: 0.98rem;
-        font-weight: 500;
-        padding: 7px 18px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 8px 20px;
         text-decoration: none;
-        cursor: pointer;
-        transition: all 0.15s ease;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
-    .btn-roar-action:hover {
-        background-color: #FDB913;
-        color: #111111;
-        border-color: #111111;
+    .btn-cancel-claim:hover {
+        background-color: #111111;
+        color: #ffffff;
     }
     @@media (max-width: 768px) {
         .roar-summary-box {
@@ -119,23 +174,23 @@
     <div class="section-heading">Claimed Item Summary</div>
     <div class="roar-summary-box">
         <div>
-            <div>Item Name: @Model.ItemName</div>
-            <div>Category: @Model.CategoryName</div>
-            <div>Condition: @Model.ConditionName</div>
-            <div>Listed By: @Model.OwnerName (@Model.OwnerEmail)</div>
+            <div><strong>Item Name:</strong> @Model.ItemName</div>
+            <div><strong>Category:</strong> @Model.CategoryName</div>
+            <div><strong>Condition:</strong> @Model.ConditionName</div>
+            <div><strong>Listed By:</strong> @Model.OwnerName (@Model.OwnerEmail)</div>
         </div>
         <div>
-            <div>Quantity: @Model.Quantity</div>
-            <div>Type: @Model.ListingTypeName</div>
+            <div><strong>Quantity:</strong> @Model.Quantity</div>
+            <div><strong>Type:</strong> @Model.ListingTypeName</div>
         </div>
         <div>
-            <div>Status: @Model.StatusName</div>
+            <div><strong>Status:</strong> <span class="status-pill">@Model.StatusName</span></div>
         </div>
     </div>
 
     <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
 
-    <form asp-controller="ItemListings" asp-action="Claim" method="post">
+    <form asp-controller="ItemListings" asp-action="Claim" method="post" class="claim-form-panel">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="ListingID" />
 
@@ -155,7 +210,7 @@
         </div>
 
         <!-- Message / Note to Owner -->
-        <div class="mb-3">
+        <div class="mb-2">
             <label asp-for="Message" class="field-label">Message / Note to Owner</label>
             <textarea asp-for="Message" class="roar-textarea" placeholder="Write a brief message or preferred campus meetup spot (e.g., Frassati, Main Bldg, UST Library)..."></textarea>
             <span asp-validation-for="Message" class="text-danger small d-block"></span>
@@ -163,13 +218,13 @@
 
         <!-- Note Box -->
         <div class="roar-note-box">
-            NOTE: Once submitted, the item owner will review your claim request and contact you directly via your UST Email or MS Teams to coordinate pickup/meetup details.
+            <strong>NOTE:</strong> Once submitted, the item owner will review your claim request and contact you directly via your UST Email or MS Teams to coordinate pickup/meetup details.
         </div>
 
         <!-- Bottom Action Buttons -->
         <div class="form-footer-actions">
-            <button type="submit" class="btn-roar-action">Confirm Claim</button>
-            <a asp-controller="ItemListings" asp-action="Index" class="btn-roar-action">Cancel</a>
+            <a asp-controller="ItemListings" asp-action="Index" class="btn-cancel-claim">Cancel</a>
+            <button type="submit" class="btn-confirm-claim">Confirm Claim</button>
         </div>
     </form>
 </div>

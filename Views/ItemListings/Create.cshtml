@@ -5,93 +5,157 @@
 
 <style>
     .create-container {
-        max-width: 980px;
+        width: 100%;
     }
     .page-title {
-        font-size: 1.2rem;
-        font-weight: 600;
+        font-size: 1.25rem;
+        font-weight: 800;
         margin-bottom: 18px;
         color: #111111;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .page-title::before {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 22px;
+        background-color: #FDB913;
+        border-radius: 4px;
+    }
+    .create-panel {
+        background-color: #fafafa;
+        border: 1px solid #e6e8ec;
+        border-radius: 14px;
+        padding: 24px 28px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
     .field-label {
-        font-size: 0.98rem;
-        font-weight: 500;
+        font-size: 0.94rem;
+        font-weight: 600;
+        color: #222222;
         margin-bottom: 6px;
         display: block;
     }
     .roar-form-control {
-        border: 1.5px solid #222222;
-        border-radius: 8px;
-        padding: 7px 14px;
-        font-size: 0.95rem;
+        border: 1.5px solid #d4d7dd;
+        border-radius: 10px;
+        padding: 9px 15px;
+        font-size: 0.94rem;
         background-color: #ffffff;
         color: #111111;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .roar-form-control:hover {
+        border-color: #111111;
     }
     .roar-form-control:focus {
         border-color: #FDB913;
-        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        box-shadow: 0 0 0 3.5px rgba(253, 185, 19, 0.25);
         outline: none;
     }
     .roar-select {
-        border: 1.5px solid #222222;
-        border-radius: 8px;
-        padding: 7px 36px 7px 14px;
-        font-size: 0.95rem;
+        border: 1.5px solid #d4d7dd;
+        border-radius: 999px;
+        padding: 8px 38px 8px 18px;
+        font-size: 0.93rem;
+        font-weight: 500;
         background-color: #ffffff;
         color: #111111;
-        min-width: 210px;
+        width: 100%;
         cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .roar-select:hover {
+        border-color: #111111;
+        background-color: #fffdf7;
     }
     .roar-select:focus {
         border-color: #FDB913;
-        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        box-shadow: 0 0 0 3.5px rgba(253, 185, 19, 0.25);
         outline: none;
     }
     .qty-input {
-        width: 115px;
+        width: 130px;
+        border-radius: 999px;
+        padding-left: 18px;
     }
     .file-upload-wrapper {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 12px;
     }
     .btn-choose-file {
-        border: 1.5px solid #222222;
-        border-radius: 8px;
-        background-color: #ffffff;
-        color: #111111;
-        padding: 6px 14px;
-        font-size: 0.95rem;
+        border: 1.5px solid #111111;
+        border-radius: 999px;
+        background-color: #111111;
+        color: #FDB913;
+        padding: 8px 18px;
+        font-size: 0.9rem;
+        font-weight: 700;
         cursor: pointer;
-        transition: background-color 0.15s ease;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
     .btn-choose-file:hover {
-        background-color: #f4f4f4;
+        background-color: #FDB913;
+        color: #111111;
+        border-color: #FDB913;
+    }
+    .btn-clear-photos {
+        border: 1px solid #d4d7dd;
+        border-radius: 999px;
+        background-color: #ffffff;
+        color: #555555;
+        padding: 6px 14px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .btn-clear-photos:hover {
+        background-color: #fee2e2;
+        border-color: #ef4444;
+        color: #b91c1c;
     }
     .file-status-text {
-        font-size: 0.92rem;
-        color: #222222;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #555555;
     }
     .helper-subtext {
-        font-size: 0.72rem;
-        color: #333333;
-        margin-top: 4px;
+        font-size: 0.78rem;
+        color: #666666;
+        margin-top: 5px;
     }
     .preview-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
         margin-top: 6px;
     }
     .preview-box {
         height: 170px;
-        border: 1.5px solid #222222;
-        background-color: #ffffff;
+        border: 1.5px dashed #cfd4dc;
+        border-radius: 12px;
+        background-color: #f3f4f6;
         position: relative;
         overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .preview-box.has-image {
+        border-style: solid;
+        border-color: #d4d7dd;
+        background-color: #ffffff;
+    }
+    .preview-box:hover {
+        border-color: #FDB913;
     }
     .preview-box img {
         width: 100%;
@@ -102,45 +166,110 @@
         width: 100%;
         height: 100%;
     }
+    .slot-badge {
+        position: absolute;
+        bottom: 8px;
+        left: 8px;
+        background: rgba(17, 17, 17, 0.72);
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        pointer-events: none;
+    }
+    .btn-remove-photo {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1.5px solid #ffffff;
+        background-color: rgba(17, 17, 17, 0.85);
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-remove-photo:hover {
+        background-color: #dc2626;
+        transform: scale(1.06);
+    }
     .roar-textarea {
-        border: 1.5px solid #222222;
-        border-radius: 10px;
-        padding: 12px 14px;
-        font-size: 0.95rem;
-        min-height: 115px;
+        border: 1.5px solid #d4d7dd;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 0.94rem;
+        background-color: #ffffff;
+        color: #111111;
+        min-height: 120px;
         resize: vertical;
         width: 100%;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .roar-textarea:hover {
+        border-color: #111111;
     }
     .roar-textarea:focus {
         border-color: #FDB913;
-        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        box-shadow: 0 0 0 3.5px rgba(253, 185, 19, 0.25);
         outline: none;
     }
     .form-footer-actions {
         display: flex;
         justify-content: flex-end;
-        gap: 16px;
-        margin-top: 22px;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #e6e8ec;
     }
-    .btn-roar-action {
+    .btn-roar-submit {
+        border: none;
+        border-radius: 8px;
+        background-color: #FDB913;
+        color: #111111;
+        font-size: 0.95rem;
+        font-weight: 700;
+        padding: 9px 22px;
+        text-decoration: none;
+        transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-roar-submit:hover {
+        background-color: #e5a50a;
+        color: #111111;
+    }
+    .btn-roar-cancel {
         border: 1.5px solid #222222;
         border-radius: 8px;
         background-color: #ffffff;
         color: #111111;
-        font-size: 0.98rem;
-        font-weight: 500;
-        padding: 7px 18px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        padding: 8px 20px;
         text-decoration: none;
-        transition: all 0.15s ease;
-    }
-    .btn-roar-action:hover {
-        background-color: #FDB913;
-        color: #111111;
-        border-color: #111111;
+        transition: background-color 0.15s ease, color 0.15s ease;
     }
     .btn-roar-cancel:hover {
-        background-color: #eeeeee;
-        color: #111111;
+        background-color: #111111;
+        color: #ffffff;
+    }
+    @@media (max-width: 992px) {
+        .preview-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @@media (max-width: 576px) {
+        .preview-grid {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
 
@@ -149,11 +278,11 @@
 
     <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
 
-    <form asp-controller="ItemListings" asp-action="Create" method="post" enctype="multipart/form-data">
+    <form asp-controller="ItemListings" asp-action="Create" method="post" enctype="multipart/form-data" class="create-panel">
         <!-- Row 1: Item Name -->
         <div class="mb-3">
             <label asp-for="ItemName" class="field-label">Item Name:</label>
-            <input asp-for="ItemName" class="form-control roar-form-control" required />
+            <input asp-for="ItemName" class="form-control roar-form-control" placeholder="e.g., CICS Type A Uniform (Medium)" required />
             <span asp-validation-for="ItemName" class="text-danger small"></span>
         </div>
 
@@ -195,32 +324,34 @@
             <div class="col-md-8">
                 <label class="field-label">Item Photo Upload:</label>
                 <div class="file-upload-wrapper">
-                    <label for="photoUpload" class="btn-choose-file mb-0">Choose Image File</label>
+                    <label for="photoUpload" class="btn-choose-file mb-0">+ Add Photos</label>
                     <input type="file" id="photoUpload" name="photos" accept="image/*" multiple class="d-none" />
                     <span id="fileNameLabel" class="file-status-text">No file selected</span>
+                    <button type="button" id="clearAllPhotosBtn" class="btn-clear-photos d-none">Remove All</button>
                 </div>
-                <div class="helper-subtext">Maximum of 4 photos</div>
+                <div class="helper-subtext">Maximum of 4 photos. Click the × icon on any photo to remove it.</div>
             </div>
         </div>
 
-        <!-- Row 4: Image Preview (3 Wireframe Boxes) -->
+        <!-- Row 4: Image Preview (4 Slots) -->
         <div class="mb-3">
-            <label class="field-label">Image Preview</label>
+            <label class="field-label">Image Preview (4 Slots)</label>
             <div class="preview-grid" id="previewGrid">
-                @for (int i = 0; i < 3; i++)
+                @for (int i = 0; i < 4; i++)
                 {
                     <div class="preview-box" data-slot="@i">
                         <svg class="preview-x" viewBox="0 0 100 100" preserveAspectRatio="none">
-                            <line x1="0" y1="0" x2="100" y2="100" stroke="#222222" stroke-width="0.6" />
-                            <line x1="100" y1="0" x2="0" y2="100" stroke="#222222" stroke-width="0.6" />
+                            <line x1="0" y1="0" x2="100" y2="100" stroke="#cccccc" stroke-width="0.6" />
+                            <line x1="100" y1="0" x2="0" y2="100" stroke="#cccccc" stroke-width="0.6" />
                         </svg>
+                        <span class="slot-badge">Photo @(i + 1)</span>
                     </div>
                 }
             </div>
         </div>
 
         <!-- Row 5: Item Description -->
-        <div class="mb-3">
+        <div class="mb-2">
             <label asp-for="Description" class="field-label">Item Description:</label>
             <textarea asp-for="Description" class="roar-textarea"
                       placeholder="Enter detailed descriptions, usage history, pickup preferences at UST campus...."></textarea>
@@ -229,8 +360,8 @@
 
         <!-- Bottom Buttons -->
         <div class="form-footer-actions">
-            <button type="submit" class="btn-roar-action">Submit Listing</button>
-            <a asp-controller="ItemListings" asp-action="Index" class="btn-roar-action btn-roar-cancel">Cancel</a>
+            <a asp-controller="ItemListings" asp-action="Index" class="btn-roar-cancel">Cancel</a>
+            <button type="submit" class="btn-roar-submit">Submit Listing</button>
         </div>
     </form>
 </div>
@@ -240,44 +371,82 @@
     <script>
         const photoInput = document.getElementById('photoUpload');
         const fileNameLabel = document.getElementById('fileNameLabel');
+        const clearAllPhotosBtn = document.getElementById('clearAllPhotosBtn');
         const previewBoxes = document.querySelectorAll('#previewGrid .preview-box');
+        const MAX_PHOTOS = 4;
 
-        const defaultSvg = `
-            <svg class="preview-x" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <line x1="0" y1="0" x2="100" y2="100" stroke="#222222" stroke-width="0.6" />
-                <line x1="100" y1="0" x2="0" y2="100" stroke="#222222" stroke-width="0.6" />
-            </svg>`;
+        let selectedFiles = [];
 
-        photoInput.addEventListener('change', function () {
-            const files = Array.from(this.files);
+        function getEmptySlotHtml(slotIndex) {
+            return `
+                <svg class="preview-x" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <line x1="0" y1="0" x2="100" y2="100" stroke="#cccccc" stroke-width="0.6" />
+                    <line x1="100" y1="0" x2="0" y2="100" stroke="#cccccc" stroke-width="0.6" />
+                </svg>
+                <span class="slot-badge">Photo ${slotIndex + 1}</span>`;
+        }
 
-            if (files.length > 4) {
-                alert('You can only upload a maximum of 4 photos.');
-                this.value = '';
+        function syncInputFiles() {
+            const dataTransfer = new DataTransfer();
+            selectedFiles.forEach(file => dataTransfer.items.add(file));
+            photoInput.files = dataTransfer.files;
+        }
+
+        function renderPreviews() {
+            syncInputFiles();
+
+            if (selectedFiles.length === 0) {
                 fileNameLabel.textContent = 'No file selected';
-                previewBoxes.forEach(box => box.innerHTML = defaultSvg);
-                return;
-            }
-
-            if (files.length === 0) {
-                fileNameLabel.textContent = 'No file selected';
-            } else if (files.length === 1) {
-                fileNameLabel.textContent = files[0].name;
+                clearAllPhotosBtn.classList.add('d-none');
+            } else if (selectedFiles.length === 1) {
+                fileNameLabel.textContent = selectedFiles[0].name;
+                clearAllPhotosBtn.classList.remove('d-none');
             } else {
-                fileNameLabel.textContent = `${files.length} files selected`;
+                fileNameLabel.textContent = `${selectedFiles.length} of ${MAX_PHOTOS} photos selected`;
+                clearAllPhotosBtn.classList.remove('d-none');
             }
 
             previewBoxes.forEach((box, idx) => {
-                if (files[idx]) {
+                const file = selectedFiles[idx];
+                if (file) {
+                    box.classList.add('has-image');
                     const reader = new FileReader();
                     reader.onload = function (e) {
-                        box.innerHTML = `<img src="${e.target.result}" alt="Preview ${idx + 1}" />`;
+                        box.innerHTML = `
+                            <img src="${e.target.result}" alt="Preview ${idx + 1}" />
+                            <span class="slot-badge">Photo ${idx + 1}</span>
+                            <button type="button" class="btn-remove-photo" title="Remove photo" onclick="removePhotoAt(${idx})">&times;</button>
+                        `;
                     };
-                    reader.readAsDataURL(files[idx]);
+                    reader.readAsDataURL(file);
                 } else {
-                    box.innerHTML = defaultSvg;
+                    box.classList.remove('has-image');
+                    box.innerHTML = getEmptySlotHtml(idx);
                 }
             });
+        }
+
+        window.removePhotoAt = function (index) {
+            selectedFiles.splice(index, 1);
+            renderPreviews();
+        };
+
+        clearAllPhotosBtn.addEventListener('click', function () {
+            selectedFiles = [];
+            renderPreviews();
+        });
+
+        photoInput.addEventListener('change', function () {
+            const newlyPicked = Array.from(this.files);
+
+            if (selectedFiles.length + newlyPicked.length > MAX_PHOTOS) {
+                alert(`You can only upload a maximum of ${MAX_PHOTOS} photos.`);
+                syncInputFiles();
+                return;
+            }
+
+            selectedFiles = selectedFiles.concat(newlyPicked);
+            renderPreviews();
         });
     </script>
 }
