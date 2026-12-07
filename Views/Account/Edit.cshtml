@@ -1,0 +1,86 @@
+@model ROAR.Models.User
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Edit Profile";
+}
+
+<style>
+    .edit-profile-container {
+        max-width: 680px;
+    }
+    .page-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+        color: #111111;
+    }
+    .field-label {
+        font-size: 0.98rem;
+        font-weight: 500;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .roar-input {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        padding: 7px 14px;
+        font-size: 0.95rem;
+        width: 100%;
+    }
+    .roar-input:focus {
+        border-color: #FDB913;
+        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        outline: none;
+    }
+    .form-footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+        margin-top: 22px;
+    }
+    .btn-roar-action {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #111111;
+        font-size: 0.98rem;
+        font-weight: 500;
+        padding: 7px 18px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .btn-roar-action:hover {
+        background-color: #FDB913;
+        color: #111111;
+    }
+</style>
+
+<div class="edit-profile-container">
+    <h1 class="page-title">Edit Thomasian Profile</h1>
+
+    <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+
+    <form asp-controller="Account" asp-action="EditProfile" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label class="field-label">UST Email (Read-only):</label>
+            <input type="text" class="roar-input bg-light" value="@Model.UstEmail" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label for="FullName" class="field-label">Full Name:</label>
+            <input type="text" id="FullName" name="FullName" class="roar-input" value="@Model.FullName" required />
+        </div>
+
+        <div class="mb-3">
+            <label for="StudentNumber" class="field-label">Student Number:</label>
+            <input type="text" id="StudentNumber" name="StudentNumber" class="roar-input" value="@Model.StudentNumber" required />
+        </div>
+
+        <div class="form-footer-actions">
+            <button type="submit" class="btn-roar-action">Save Changes</button>
+            <a asp-controller="Account" asp-action="Profile" class="btn-roar-action">Cancel</a>
+        </div>
+    </form>
+</div>

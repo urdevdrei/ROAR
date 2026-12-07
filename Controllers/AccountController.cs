@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -130,6 +131,113 @@ namespace ROAR.Controllers
             await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
             return RedirectToAction("Index", "ItemListings");
+        }
+
+        // GET: /Account/Summary -> Redirects to /Account/Profile
+        [Authorize]
+        [HttpGet]
+        public IActionResult Summary() => RedirectToAction(nameof(Profile));
+
+        // GET: /Account/Profile (User Profile & Activity Summary)
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> Profile()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdClaim, out int userId))
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.UserID == userId);
+
+            if (user == null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var postedListings = await _context.ItemListings
+                .Include(i => i.Category)
+                .Where(i => i.UserID == userId)
+                .OrderByDescending(i => i.ListingDate)
+                .ToListAsync();
+
+            var claimRequests = await _context.Transactions
+                .Include(t => t.ItemListing)
+                    .ThenInclude(i => i!.User)
+                .Where(t => t.ClaimerID == userId)
+                .OrderByDescending(t => t.TransactionDate)
+                .Select(t => new UserClaimSummaryItem
+                {
+                    ListingID = t.ListingID,
+                    ItemName = t.ItemListing != null ? t.ItemListing.ItemName : "Unknown Item",
+                    OwnerName = t.ItemListing != null && t.ItemListing.User != null
+                        ? t.ItemListing.User.FullName
+                        : "Thomasian Student",
+                    OwnerEmail = t.ItemListing != null && t.ItemListing.User != null
+                        ? t.ItemListing.User.UstEmail
+                        : string.Empty,
+                    ClaimStatus = t.Status
+                })
+                .ToListAsync();
+
+            var model = new AccountSummaryViewModel
+            {
+                UserID = user.UserID,
+                FullName = user.FullName,
+                UstEmail = user.UstEmail,
+                StudentNumber = user.StudentNumber,
+                AccountStatus = user.AccountStatusID == 1 ? "Verified Student" : "Suspended",
+                MyPostedListings = postedListings,
+                MyClaimRequests = claimRequests
+            };
+
+            return View(model);
+        }
+
+        // GET: /Account/EditProfile
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> EditProfile()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdClaim, out int userId))
+                return RedirectToAction(nameof(Login));
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                return RedirectToAction(nameof(Login));
+
+            return View(user);
+        }
+
+        // POST: /Account/EditProfile
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditProfile(string FullName, string StudentNumber)
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdClaim, out int userId))
+                return RedirectToAction(nameof(Login));
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                return RedirectToAction(nameof(Login));
+
+            if (string.IsNullOrWhiteSpace(FullName) || string.IsNullOrWhiteSpace(StudentNumber))
+            {
+                ModelState.AddModelError(string.Empty, "Full Name and Student Number are required.");
+                return View(user);
+            }
+
+            user.FullName = FullName.Trim();
+            user.StudentNumber = StudentNumber.Trim();
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Profile updated successfully!";
+            return RedirectToAction(nameof(Profile));
         }
 
         // POST: /Account/Logout

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ROAR.Data;
 using ROAR.Models;
+using ROAR.Models.ViewModels;
 using System.Security.Claims;
 
 namespace ROAR.Controllers
@@ -162,6 +163,106 @@ namespace ROAR.Controllers
             return View(itemListing);
         }
 
+        // GET: /ItemListings/Claim/5 (or /ItemListings/Claim from sidebar)
+        [HttpGet]
+        public async Task<IActionResult> Claim(int? id)
+        {
+            ItemListing? item;
+
+            if (id.HasValue)
+            {
+                item = await _context.ItemListings
+                    .Include(i => i.Category)
+                    .Include(i => i.ListingType)
+                    .Include(i => i.ItemCondition)
+                    .Include(i => i.User)
+                    .FirstOrDefaultAsync(m => m.ListingID == id.Value);
+            }
+            else
+            {
+                item = await _context.ItemListings
+                    .Include(i => i.Category)
+                    .Include(i => i.ListingType)
+                    .Include(i => i.ItemCondition)
+                    .Include(i => i.User)
+                    .OrderByDescending(i => i.ListingDate)
+                    .FirstOrDefaultAsync();
+            }
+
+            if (item == null)
+            {
+                TempData["ErrorMessage"] = "No available items to claim right now.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var loggedInEmail = User.FindFirst(ClaimTypes.Email)?.Value ?? string.Empty;
+
+            var model = new ClaimRequestViewModel
+            {
+                ListingID = item.ListingID,
+                ItemName = item.ItemName,
+                CategoryName = item.Category?.CategoryName ?? "Uncategorized",
+                ConditionName = item.ItemCondition?.ConditionName ?? "Good Condition",
+                Quantity = item.Quantity > 0 ? item.Quantity : 1,
+                ListingTypeName = item.ListingType?.TypeName ?? "Recycle/Reuse",
+                StatusName = string.IsNullOrEmpty(item.ListingStatus) ? "Available" : item.ListingStatus,
+                OwnerName = item.User?.FullName ?? "Thomasian Student",
+                OwnerEmail = item.User?.UstEmail ?? string.Empty,
+                ClaimerEmail = loggedInEmail
+            };
+
+            return View(model);
+        }
+
+        // POST: /ItemListings/Claim
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Claim(ClaimRequestViewModel model)
+        {
+            var item = await _context.ItemListings
+                .Include(i => i.Category)
+                .Include(i => i.ListingType)
+                .Include(i => i.ItemCondition)
+                .Include(i => i.User)
+                .FirstOrDefaultAsync(m => m.ListingID == model.ListingID);
+
+            if (item == null) return NotFound();
+
+            if (!ModelState.IsValid)
+            {
+                model.ItemName = item.ItemName;
+                model.CategoryName = item.Category?.CategoryName ?? "Uncategorized";
+                model.ConditionName = item.ItemCondition?.ConditionName ?? "Good Condition";
+                model.Quantity = item.Quantity > 0 ? item.Quantity : 1;
+                model.ListingTypeName = item.ListingType?.TypeName ?? "Recycle/Reuse";
+                model.StatusName = string.IsNullOrEmpty(item.ListingStatus) ? "Available" : item.ListingStatus;
+                model.OwnerName = item.User?.FullName ?? "Thomasian Student";
+                model.OwnerEmail = item.User?.UstEmail ?? string.Empty;
+                return View(model);
+            }
+
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int claimerId = int.TryParse(userIdClaim, out int uid) ? uid : 1;
+
+            var newTransaction = new Transaction
+            {
+                ListingID = item.ListingID,
+                ClaimerID = claimerId,
+                ContactNumber = model.ContactNumber.Trim(),
+                Message = string.IsNullOrWhiteSpace(model.Message)
+                    ? $"Claim request submitted by {model.ClaimerEmail}"
+                    : model.Message.Trim(),
+                TransactionDate = DateTime.Now,
+                Status = "Pending"
+            };
+
+            _context.Transactions.Add(newTransaction);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = $"Claim request for \"{item.ItemName}\" has been submitted! Check your Profile to track its status.";
+            return RedirectToAction("Profile", "Account");
+        }
+
         // GET: /ItemListings/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
@@ -181,6 +282,11 @@ namespace ROAR.Controllers
         {
             if (id != itemListing.ListingID) return NotFound();
 
+            ModelState.Remove("User");
+            ModelState.Remove("Category");
+            ModelState.Remove("ListingType");
+            ModelState.Remove("ItemCondition");
+
             if (ModelState.IsValid)
             {
                 try
@@ -195,7 +301,7 @@ namespace ROAR.Controllers
                     else
                         throw;
                 }
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction("Profile", "Account");
             }
             PopulateDropdowns(itemListing);
             return View(itemListing);
@@ -228,7 +334,7 @@ namespace ROAR.Controllers
                 _context.ItemListings.Remove(itemListing);
                 await _context.SaveChangesAsync();
             }
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Profile", "Account");
         }
 
         private void PopulateDropdowns(ItemListing? item = null)

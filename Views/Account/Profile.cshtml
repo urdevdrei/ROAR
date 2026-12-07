@@ -1,0 +1,193 @@
+@model dynamic
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "User Profile & Activity Summary";
+}
+
+<style>
+    .summary-container {
+        max-width: 980px;
+    }
+    .page-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+        color: #111111;
+    }
+    .section-heading {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 6px;
+        color: #111111;
+    }
+    .roar-panel {
+        border: 1.5px solid #222222;
+        border-radius: 4px;
+        background-color: #ffffff;
+        padding: 14px 16px;
+        margin-bottom: 22px;
+    }
+    .profile-panel {
+        font-size: 1rem;
+        line-height: 1.42;
+    }
+    .list-panel {
+        min-height: 145px;
+    }
+    .listing-row {
+        display: grid;
+        grid-template-columns: 1.5fr 1.1fr 1fr auto;
+        align-items: center;
+        gap: 12px;
+        padding: 6px 0;
+        font-size: 0.98rem;
+    }
+    .row-actions {
+        display: flex;
+        gap: 14px;
+        justify-content: flex-end;
+    }
+    .btn-inline-action {
+        border: 1.5px solid #222222;
+        border-radius: 7px;
+        background-color: #ffffff;
+        color: #111111;
+        font-size: 0.94rem;
+        font-weight: 500;
+        padding: 3px 12px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .btn-inline-action:hover {
+        background-color: #FDB913;
+        color: #111111;
+        border-color: #111111;
+    }
+    .btn-inline-danger:hover {
+        background-color: #ffdddd;
+        color: #a10000;
+        border-color: #a10000;
+    }
+    .page-footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 18px;
+        margin-top: 10px;
+    }
+    .btn-footer-action {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #111111;
+        font-size: 0.98rem;
+        font-weight: 500;
+        padding: 7px 18px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .btn-footer-action:hover {
+        background-color: #FDB913;
+        color: #111111;
+        border-color: #111111;
+    }
+    @@media (max-width: 768px) {
+        .listing-row {
+            grid-template-columns: 1fr;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .row-actions {
+            justify-content: flex-start;
+        }
+    }
+</style>
+
+<div class="summary-container">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <h1 class="page-title">User Profile &amp; Activity Summary</h1>
+
+    <!-- Section 1: Thomasian User Profile -->
+    <div class="section-heading">Thomasian User Profile</div>
+    <div class="roar-panel profile-panel">
+        <div>Full Name: @Model.FullName</div>
+        <div>UST Email: @Model.UstEmail</div>
+        <div>Student Number: @Model.StudentNumber</div>
+        <div>Account Status: @Model.AccountStatus</div>
+    </div>
+
+    <!-- Section 2: My Posted Listing -->
+    <div class="section-heading">My Posted Listing (@Model.MyPostedListings.Count Item/s)</div>
+    <div class="roar-panel list-panel">
+        @if (Model.MyPostedListings.Count == 0)
+        {
+            <div class="text-muted small">You haven't posted any items yet.</div>
+        }
+        else
+        {
+            @foreach (var item in Model.MyPostedListings)
+            {
+                <div class="listing-row">
+                    <div>@item.ItemName</div>
+                    <div>Category: @(item.Category?.CategoryName ?? "Uncategorized")</div>
+                    <div>Status: @(string.IsNullOrEmpty(item.ListingStatus) ? "Available" : item.ListingStatus)</div>
+                    <div class="row-actions">
+                        <a asp-controller="ItemListings" asp-action="Edit" asp-route-id="@item.ListingID"
+                           class="btn-inline-action">Edit</a>
+                        <a asp-controller="ItemListings" asp-action="Delete" asp-route-id="@item.ListingID"
+                           class="btn-inline-action btn-inline-danger">Delete</a>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Section 3: My Claim Requests -->
+    <div class="section-heading">My Claim Requests (@Model.MyClaimRequests.Count item/s)</div>
+    <div class="roar-panel list-panel">
+        @if (Model.MyClaimRequests.Count == 0)
+        {
+            <div class="text-muted small">You haven't submitted any claim requests yet.</div>
+        }
+        else
+        {
+            @foreach (var claim in Model.MyClaimRequests)
+            {
+                <div class="listing-row">
+                    <div>@claim.ItemName</div>
+                    <div>Owner: @claim.OwnerName</div>
+                    <div>Claim Status: @claim.ClaimStatus</div>
+                    <div class="row-actions">
+                        @if (!string.IsNullOrEmpty(claim.OwnerEmail))
+                        {
+                            <a href="mailto:@claim.OwnerEmail?subject=ROAR%20Item%20Claim:%20@Uri.EscapeDataString(claim.ItemName)"
+                               class="btn-inline-action">Contact Owner</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="ItemListings" asp-action="Claim" asp-route-id="@claim.ListingID"
+                               class="btn-inline-action">Contact Owner</a>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Bottom Action Buttons -->
+    <div class="page-footer-actions">
+        <a asp-controller="Account" asp-action="EditProfile" class="btn-footer-action">Edit Profile</a>
+        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline m-0">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-footer-action">Logout</button>
+        </form>
+    </div>
+</div>

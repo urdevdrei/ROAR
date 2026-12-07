@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ROAR.Models
+namespace ROAR.Models.ViewModels
 {
     public class ClaimRequestViewModel
     {
@@ -16,14 +16,14 @@ namespace ROAR.Models
         public string OwnerName { get; set; } = string.Empty;
         public string OwnerEmail { get; set; } = string.Empty;
 
-        // Form input fields
-        [Required(ErrorMessage = "UST Email Address is required.")]
+        // Form inputs
+        [Required(ErrorMessage = "Your UST Email Address is required.")]
         [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
         [RegularExpression(@"^[a-zA-Z0-9._%+-]+@ust\.edu\.ph$", ErrorMessage = "Must be a valid @ust.edu.ph email address.")]
         public string ClaimerEmail { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Contact Number is required.")]
-        [Phone(ErrorMessage = "Please enter a valid contact number.")]
+        [StringLength(30)]
         public string ContactNumber { get; set; } = string.Empty;
 
         [StringLength(1000)]
