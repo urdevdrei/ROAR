@@ -1,0 +1,283 @@
+@model ROAR.Models.ItemListing
+@{
+    ViewData["Title"] = "Create New Item Listing";
+}
+
+<style>
+    .create-container {
+        max-width: 980px;
+    }
+    .page-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+        color: #111111;
+    }
+    .field-label {
+        font-size: 0.98rem;
+        font-weight: 500;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .roar-form-control {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        padding: 7px 14px;
+        font-size: 0.95rem;
+        background-color: #ffffff;
+        color: #111111;
+    }
+    .roar-form-control:focus {
+        border-color: #FDB913;
+        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        outline: none;
+    }
+    .roar-select {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        padding: 7px 36px 7px 14px;
+        font-size: 0.95rem;
+        background-color: #ffffff;
+        color: #111111;
+        min-width: 210px;
+        cursor: pointer;
+    }
+    .roar-select:focus {
+        border-color: #FDB913;
+        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        outline: none;
+    }
+    .qty-input {
+        width: 115px;
+    }
+    .file-upload-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .btn-choose-file {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #111111;
+        padding: 6px 14px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+    .btn-choose-file:hover {
+        background-color: #f4f4f4;
+    }
+    .file-status-text {
+        font-size: 0.92rem;
+        color: #222222;
+    }
+    .helper-subtext {
+        font-size: 0.72rem;
+        color: #333333;
+        margin-top: 4px;
+    }
+    .preview-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 6px;
+    }
+    .preview-box {
+        height: 170px;
+        border: 1.5px solid #222222;
+        background-color: #ffffff;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .preview-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .preview-x {
+        width: 100%;
+        height: 100%;
+    }
+    .roar-textarea {
+        border: 1.5px solid #222222;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 0.95rem;
+        min-height: 115px;
+        resize: vertical;
+        width: 100%;
+    }
+    .roar-textarea:focus {
+        border-color: #FDB913;
+        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        outline: none;
+    }
+    .form-footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+        margin-top: 22px;
+    }
+    .btn-roar-action {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #111111;
+        font-size: 0.98rem;
+        font-weight: 500;
+        padding: 7px 18px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .btn-roar-action:hover {
+        background-color: #FDB913;
+        color: #111111;
+        border-color: #111111;
+    }
+    .btn-roar-cancel:hover {
+        background-color: #eeeeee;
+        color: #111111;
+    }
+</style>
+
+<div class="create-container">
+    <h1 class="page-title">Create New Item Listing</h1>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+    <form asp-controller="ItemListings" asp-action="Create" method="post" enctype="multipart/form-data">
+        <!-- Row 1: Item Name -->
+        <div class="mb-3">
+            <label asp-for="ItemName" class="field-label">Item Name:</label>
+            <input asp-for="ItemName" class="form-control roar-form-control" required />
+            <span asp-validation-for="ItemName" class="text-danger small"></span>
+        </div>
+
+        <!-- Row 2: Category, Listing Type, Quantity -->
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="CategoryID" class="field-label">Category:</label>
+                <select asp-for="CategoryID" asp-items="ViewBag.CategoryID" class="form-select roar-select" required>
+                    <option value="">Select Category</option>
+                </select>
+                <span asp-validation-for="CategoryID" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="ListingTypeID" class="field-label">Listing Type:</label>
+                <select asp-for="ListingTypeID" asp-items="ViewBag.ListingTypeID" class="form-select roar-select" required>
+                    <option value="">Select Type</option>
+                </select>
+                <span asp-validation-for="ListingTypeID" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label for="Quantity" class="field-label">Quantity:</label>
+                <input type="number" id="Quantity" name="Quantity" value="1" min="1"
+                       class="form-control roar-form-control qty-input" required />
+            </div>
+        </div>
+
+        <!-- Row 3: Item Condition & Item Photo Upload -->
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="ItemConditionID" class="field-label">Item Condition:</label>
+                <select asp-for="ItemConditionID" asp-items="ViewBag.ItemConditionID" class="form-select roar-select" required>
+                    <option value="">Select Condition</option>
+                </select>
+                <span asp-validation-for="ItemConditionID" class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-8">
+                <label class="field-label">Item Photo Upload:</label>
+                <div class="file-upload-wrapper">
+                    <label for="photoUpload" class="btn-choose-file mb-0">Choose Image File</label>
+                    <input type="file" id="photoUpload" name="photos" accept="image/*" multiple class="d-none" />
+                    <span id="fileNameLabel" class="file-status-text">No file selected</span>
+                </div>
+                <div class="helper-subtext">Maximum of 4 photos</div>
+            </div>
+        </div>
+
+        <!-- Row 4: Image Preview (3 Wireframe Boxes) -->
+        <div class="mb-3">
+            <label class="field-label">Image Preview</label>
+            <div class="preview-grid" id="previewGrid">
+                @for (int i = 0; i < 3; i++)
+                {
+                    <div class="preview-box" data-slot="@i">
+                        <svg class="preview-x" viewBox="0 0 100 100" preserveAspectRatio="none">
+                            <line x1="0" y1="0" x2="100" y2="100" stroke="#222222" stroke-width="0.6" />
+                            <line x1="100" y1="0" x2="0" y2="100" stroke="#222222" stroke-width="0.6" />
+                        </svg>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Row 5: Item Description -->
+        <div class="mb-3">
+            <label asp-for="Description" class="field-label">Item Description:</label>
+            <textarea asp-for="Description" class="roar-textarea"
+                      placeholder="Enter detailed descriptions, usage history, pickup preferences at UST campus...."></textarea>
+            <span asp-validation-for="Description" class="text-danger small"></span>
+        </div>
+
+        <!-- Bottom Buttons -->
+        <div class="form-footer-actions">
+            <button type="submit" class="btn-roar-action">Submit Listing</button>
+            <a asp-controller="ItemListings" asp-action="Index" class="btn-roar-action btn-roar-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const photoInput = document.getElementById('photoUpload');
+        const fileNameLabel = document.getElementById('fileNameLabel');
+        const previewBoxes = document.querySelectorAll('#previewGrid .preview-box');
+
+        const defaultSvg = `
+            <svg class="preview-x" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="0" y1="0" x2="100" y2="100" stroke="#222222" stroke-width="0.6" />
+                <line x1="100" y1="0" x2="0" y2="100" stroke="#222222" stroke-width="0.6" />
+            </svg>`;
+
+        photoInput.addEventListener('change', function () {
+            const files = Array.from(this.files);
+
+            if (files.length > 4) {
+                alert('You can only upload a maximum of 4 photos.');
+                this.value = '';
+                fileNameLabel.textContent = 'No file selected';
+                previewBoxes.forEach(box => box.innerHTML = defaultSvg);
+                return;
+            }
+
+            if (files.length === 0) {
+                fileNameLabel.textContent = 'No file selected';
+            } else if (files.length === 1) {
+                fileNameLabel.textContent = files[0].name;
+            } else {
+                fileNameLabel.textContent = `${files.length} files selected`;
+            }
+
+            previewBoxes.forEach((box, idx) => {
+                if (files[idx]) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        box.innerHTML = `<img src="${e.target.result}" alt="Preview ${idx + 1}" />`;
+                    };
+                    reader.readAsDataURL(files[idx]);
+                } else {
+                    box.innerHTML = defaultSvg;
+                }
+            });
+        });
+    </script>
+}

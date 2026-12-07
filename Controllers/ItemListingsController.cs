@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ROAR.Data;
 using ROAR.Models;
+using System.Security.Claims;
 
 namespace ROAR.Controllers
 {
@@ -54,6 +55,53 @@ namespace ROAR.Controllers
             return View(listings);
         }
 
+        // GET: /ItemListings/Browse (Browse Campus Catalog)
+        [HttpGet]
+        public async Task<IActionResult> Browse(string? search, int? categoryId, int? typeId, string status = "available", string sortBy = "newest")
+        {
+            ViewBag.Categories = await _context.Categories.ToListAsync();
+            ViewBag.ListingTypes = await _context.ListingTypes.ToListAsync();
+            ViewBag.Search = search;
+            ViewBag.SelectedCategory = categoryId;
+            ViewBag.SelectedType = typeId;
+            ViewBag.SelectedStatus = status;
+            ViewBag.SelectedSort = sortBy;
+
+            var query = _context.ItemListings
+                .Include(i => i.Category)
+                .Include(i => i.ListingType)
+                .Include(i => i.ItemCondition)
+                .Include(i => i.User)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(i => i.ItemName.Contains(search) || (i.Description != null && i.Description.Contains(search)));
+            }
+
+            if (categoryId.HasValue)
+            {
+                query = query.Where(i => i.CategoryID == categoryId.Value);
+            }
+
+            if (typeId.HasValue)
+            {
+                query = query.Where(i => i.ListingTypeID == typeId.Value);
+            }
+
+            query = sortBy switch
+            {
+                "oldest" => query.OrderBy(i => i.ListingDate),
+                "name_asc" => query.OrderBy(i => i.ItemName),
+                "name_desc" => query.OrderByDescending(i => i.ItemName),
+                _ => query.OrderByDescending(i => i.ListingDate)
+            };
+
+            var listings = await query.ToListAsync();
+
+            return View(listings);
+        }
+
         // GET: /ItemListings/Create
         public IActionResult Create()
         {
@@ -64,17 +112,52 @@ namespace ROAR.Controllers
         // POST: /ItemListings/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(ItemListing itemListing)
+        public async Task<IActionResult> Create(ItemListing itemListing, List<IFormFile>? photos, int Quantity = 1)
         {
-            if (itemListing.UserID == 0) itemListing.UserID = 1;
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            itemListing.UserID = int.TryParse(userIdClaim, out int uid) ? uid : 1;
             itemListing.ListingDate = DateTime.Now;
+
+            if (photos != null && photos.Count > 4)
+            {
+                ModelState.AddModelError("", "Maximum of 4 photos allowed.");
+            }
+
+            ModelState.Remove("User");
+            ModelState.Remove("Category");
+            ModelState.Remove("ListingType");
+            ModelState.Remove("ItemCondition");
 
             if (ModelState.IsValid)
             {
+                if (photos != null && photos.Count > 0)
+                {
+                    var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    var savedPaths = new List<string>();
+                    foreach (var photo in photos.Take(4))
+                    {
+                        if (photo.Length > 0)
+                        {
+                            var uniqueName = $"{Guid.NewGuid()}{Path.GetExtension(photo.FileName)}";
+                            var filePath = Path.Combine(uploadsFolder, uniqueName);
+                            using (var stream = new FileStream(filePath, FileMode.Create))
+                            {
+                                await photo.CopyToAsync(stream);
+                            }
+                            savedPaths.Add($"/uploads/{uniqueName}");
+                        }
+                    }
+
+                    itemListing.Images = string.Join(",", savedPaths);
+                }
+
                 _context.Add(itemListing);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             PopulateDropdowns(itemListing);
             return View(itemListing);
         }

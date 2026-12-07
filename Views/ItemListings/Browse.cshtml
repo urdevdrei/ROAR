@@ -1,0 +1,337 @@
+@model IEnumerable<ROAR.Models.ItemListing>
+@{
+    ViewData["Title"] = "Browse Campus Catalog";
+    var categories = ViewBag.Categories as List<ROAR.Models.Category> ?? new();
+    var types = ViewBag.ListingTypes as List<ROAR.Models.ListingType> ?? new();
+    string? search = ViewBag.Search;
+    int? selectedCategory = ViewBag.SelectedCategory;
+    int? selectedType = ViewBag.SelectedType;
+    string selectedStatus = ViewBag.SelectedStatus ?? "available";
+    string selectedSort = ViewBag.SelectedSort ?? "newest";
+}
+
+<style>
+    .browse-container {
+        max-width: 1000px;
+    }
+    .page-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 14px;
+        color: #111111;
+    }
+    .search-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+    .filter-label {
+        font-size: 0.98rem;
+        font-weight: 500;
+        white-space: nowrap;
+        margin: 0;
+    }
+    .roar-search-box {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-size: 0.95rem;
+        background-color: #ffffff;
+        color: #111111;
+        flex: 1;
+    }
+    .roar-search-box:focus {
+        border-color: #FDB913;
+        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        outline: none;
+    }
+    .filter-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 40px;
+        margin-bottom: 22px;
+    }
+    .filter-inline-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .roar-browse-select {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        padding: 5px 34px 5px 14px;
+        font-size: 0.95rem;
+        background-color: #ffffff;
+        color: #111111;
+        min-width: 175px;
+        cursor: pointer;
+    }
+    .roar-browse-select:focus {
+        border-color: #FDB913;
+        box-shadow: none;
+        outline: none;
+    }
+    .results-summary {
+        font-size: 1rem;
+        margin-bottom: 18px;
+        color: #111111;
+    }
+    .catalog-entry {
+        padding-bottom: 22px;
+        margin-bottom: 24px;
+        border-bottom: 1.5px solid #222222;
+        display: flex;
+        flex-direction: column;
+    }
+    .catalog-row {
+        display: flex;
+        gap: 28px;
+        align-items: flex-start;
+    }
+    .catalog-images-col {
+        width: 390px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+    .catalog-img-box {
+        width: 100%;
+        height: 175px;
+        border: 1.5px solid #222222;
+        background-color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .catalog-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .catalog-x {
+        width: 100%;
+        height: 100%;
+    }
+    .catalog-details-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 364px;
+    }
+    .meta-block {
+        font-size: 1rem;
+        line-height: 1.38;
+        margin-bottom: 24px;
+    }
+    .desc-heading {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 12px;
+    }
+    .desc-body {
+        font-size: 0.98rem;
+        line-height: 1.4;
+        white-space: pre-line;
+    }
+    .claim-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 18px;
+    }
+    .btn-claim-item {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #111111;
+        font-size: 0.98rem;
+        font-weight: 500;
+        padding: 6px 16px;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .btn-claim-item:hover {
+        background-color: #FDB913;
+        color: #111111;
+        border-color: #111111;
+    }
+    .btn-claim-disabled {
+        border: 1.5px solid #999999;
+        border-radius: 8px;
+        background-color: #eeeeee;
+        color: #777777;
+        font-size: 0.98rem;
+        padding: 6px 16px;
+        cursor: not-allowed;
+    }
+    @@media (max-width: 768px) {
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+        .catalog-row {
+            flex-direction: column;
+        }
+        .catalog-images-col {
+            width: 100%;
+        }
+        .catalog-details-col {
+            min-height: auto;
+        }
+    }
+</style>
+
+<div class="browse-container">
+    <h1 class="page-title">Browse Campus Catalog</h1>
+
+    <!-- Search & Filter Form -->
+    <form method="get" asp-controller="ItemListings" asp-action="Browse">
+        <div class="search-row">
+            <label for="searchKeyword" class="filter-label">Search Keyword:</label>
+            <input type="text" id="searchKeyword" name="search" value="@search"
+                   class="roar-search-box" placeholder="Type keyword and press Enter..." />
+        </div>
+
+        <div class="filter-grid">
+            <div class="filter-inline-group">
+                <label for="categoryFilter" class="filter-label">Filter Category:</label>
+                <select id="categoryFilter" name="categoryId" class="form-select roar-browse-select" onchange="this.form.submit()">
+                    <option value="">All Categories</option>
+                    @foreach (var cat in categories)
+                    {
+                        <option value="@cat.CategoryID" selected="@(selectedCategory == cat.CategoryID)">
+                            @cat.CategoryName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-inline-group">
+                <label for="typeFilter" class="filter-label">Listing Type:</label>
+                <select id="typeFilter" name="typeId" class="form-select roar-browse-select" onchange="this.form.submit()">
+                    <option value="">All Types</option>
+                    @foreach (var t in types)
+                    {
+                        <option value="@t.ListingTypeID" selected="@(selectedType == t.ListingTypeID)">
+                            @t.TypeName
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-inline-group">
+                <label for="statusFilter" class="filter-label">Status Filter:</label>
+                <select id="statusFilter" name="status" class="form-select roar-browse-select" onchange="this.form.submit()">
+                    <option value="available" selected="@(selectedStatus == "available")">Available Only</option>
+                    <option value="claimed" selected="@(selectedStatus == "claimed")">Claimed Only</option>
+                    <option value="all" selected="@(selectedStatus == "all")">All Statuses</option>
+                </select>
+            </div>
+
+            <div class="filter-inline-group">
+                <label for="sortFilter" class="filter-label">Sort By:</label>
+                <select id="sortFilter" name="sortBy" class="form-select roar-browse-select" onchange="this.form.submit()">
+                    <option value="newest" selected="@(selectedSort == "newest")">Newest First</option>
+                    <option value="oldest" selected="@(selectedSort == "oldest")">Oldest First</option>
+                    <option value="name_asc" selected="@(selectedSort == "name_asc")">Name (A - Z)</option>
+                    <option value="name_desc" selected="@(selectedSort == "name_desc")">Name (Z - A)</option>
+                </select>
+            </div>
+        </div>
+    </form>
+
+    <!-- Results Count Header -->
+    <div class="results-summary">
+        @if (!string.IsNullOrWhiteSpace(search))
+        {
+            <span>Showing @Model.Count() @(Model.Count() == 1 ? "result" : "results") for “@search”:</span>
+        }
+        else
+        {
+            <span>Showing @Model.Count() @(Model.Count() == 1 ? "result" : "results"):</span>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border text-muted">
+            No items match your current search or filter criteria.
+        </div>
+    }
+    else
+    {
+        @foreach (var item in Model)
+        {
+            var imageList = item.Images?
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(p => p.Trim())
+                .ToList() ?? new List<string>();
+
+            var statusName = string.IsNullOrWhiteSpace(item.ListingStatus) ? "Available" : item.ListingStatus;
+            bool isAvailable = statusName.Equals("Available", StringComparison.OrdinalIgnoreCase);
+
+            <div class="catalog-entry">
+                <div class="catalog-row">
+                    <!-- Left Column: Two Stacked Photo Boxes (matching Browse.png) -->
+                    <div class="catalog-images-col">
+                        @for (int slot = 0; slot < 2; slot++)
+                        {
+                            <div class="catalog-img-box">
+                                @if (slot < imageList.Count)
+                                {
+                                    <img src="@imageList[slot]" alt="@item.ItemName photo @(slot + 1)" />
+                                }
+                                else
+                                {
+                                    <svg class="catalog-x" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                        <line x1="0" y1="0" x2="100" y2="100" stroke="#222222" stroke-width="0.6" />
+                                        <line x1="100" y1="0" x2="0" y2="100" stroke="#222222" stroke-width="0.6" />
+                                    </svg>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Right Column: Metadata, Description, and Claim Item Button -->
+                    <div class="catalog-details-col">
+                        <div>
+                            <div class="meta-block">
+                                <div>Item Name: @item.ItemName</div>
+                                <div>Category: @(item.Category?.CategoryName ?? "Uncategorized")</div>
+                                <div>Condition: @(item.ItemCondition?.ConditionName ?? "Good Condition")</div>
+                                <div>Quantity: 1</div>
+                                <div>Type: @(item.ListingType?.TypeName ?? "Offer (free)")</div>
+                                <div>Status: @statusName</div>
+                                <div>Posted on: @item.ListingDate.ToString("MMM. dd, yyyy h:mmtt")</div>
+                                <div>
+                                    Posted By: @(item.User?.FullName ?? "Thomasian Student")
+                                    @if (!string.IsNullOrEmpty(item.User?.UstEmail))
+                                    {
+                                        <span>(@item.User.UstEmail)</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="desc-heading">Description</div>
+                            <div class="desc-body">@(string.IsNullOrWhiteSpace(item.Description) ? "No description provided." : item.Description)</div>
+                        </div>
+
+                        <div class="claim-row">
+                            @if (isAvailable)
+                            {
+                                <a asp-controller="ItemListings" asp-action="Claim" asp-route-id="@item.ListingID"
+                                   class="btn-claim-item">Claim Item</a>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn-claim-disabled" disabled>Claimed</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
