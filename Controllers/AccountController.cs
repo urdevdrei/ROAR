@@ -20,69 +20,6 @@ namespace ROAR.Controllers
             _context = context;
         }
 
-        // GET: /Account/Login
-        [HttpGet]
-        public IActionResult Login()
-        {
-            if (User.Identity?.IsAuthenticated == true)
-                return RedirectToAction("Index", "ItemListings");
-
-            return View();
-        }
-
-        // POST: /Account/Login
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(LoginViewModel model)
-        {
-            if (!ModelState.IsValid)
-                return View(model);
-
-            // Look up user in 'users' table
-            var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.UstEmail == model.UstEmail);
-
-            if (user == null)
-            {
-                ModelState.AddModelError(string.Empty, "Invalid UST Email or Password.");
-                return View(model);
-            }
-
-            // Verify password against PasswordHash column
-            var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, model.Password);
-            if (result == PasswordVerificationResult.Failed)
-            {
-                ModelState.AddModelError(string.Empty, "Invalid UST Email or Password.");
-                return View(model);
-            }
-
-            // Block login if account is suspended (AccountStatusID == 2)
-            if (user.AccountStatusID == 2)
-            {
-                ModelState.AddModelError(string.Empty, "Your account is currently suspended.");
-                return View(model);
-            }
-
-            // Determine role name from RoleID (1 = Student, 2 = Admin)
-            string roleName = user.RoleID == 2 ? "Admin" : "Student";
-
-            // Create authentication cookie claims (using ClaimTypes plural)
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.UserID.ToString()),
-                new Claim(ClaimTypes.Name, user.FullName),
-                new Claim(ClaimTypes.Email, user.UstEmail),
-                new Claim(ClaimTypes.Role, roleName)
-            };
-
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var principal = new ClaimsPrincipal(identity);
-
-            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
-
-            return RedirectToAction("Index", "ItemListings");
-        }
-
         // GET: /Account/Register
         [HttpGet]
         public IActionResult Register()
@@ -101,10 +38,19 @@ namespace ROAR.Controllers
             if (!ModelState.IsValid)
                 return View(model);
 
+            // Check if UST Email is already registered
             var emailExists = await _context.Users.AnyAsync(u => u.UstEmail == model.UstEmail);
             if (emailExists)
             {
                 ModelState.AddModelError("UstEmail", "This UST Email is already registered.");
+                return View(model);
+            }
+
+            // Check if Student Number is already registered
+            var studentNumExists = await _context.Users.AnyAsync(u => u.StudentNumber == model.StudentNumber);
+            if (studentNumExists)
+            {
+                ModelState.AddModelError("StudentNumber", "This Student Number is already registered.");
                 return View(model);
             }
 
@@ -124,7 +70,66 @@ namespace ROAR.Controllers
             _context.Users.Add(newUser);
             await _context.SaveChangesAsync();
 
+            TempData["SuccessMessage"] = "Account created successfully! Please log in.";
             return RedirectToAction(nameof(Login));
+        }
+
+        // GET: /Account/Login
+        [HttpGet]
+        public IActionResult Login()
+        {
+            if (User.Identity?.IsAuthenticated == true)
+                return RedirectToAction("Index", "ItemListings");
+
+            return View();
+        }
+
+        // POST: /Account/Login
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.UstEmail == model.UstEmail);
+
+            if (user == null)
+            {
+                ModelState.AddModelError(string.Empty, "Invalid UST Email or Password.");
+                return View(model);
+            }
+
+            var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, model.Password);
+            if (result == PasswordVerificationResult.Failed)
+            {
+                ModelState.AddModelError(string.Empty, "Invalid UST Email or Password.");
+                return View(model);
+            }
+
+            if (user.AccountStatusID == 2)
+            {
+                ModelState.AddModelError(string.Empty, "Your account is currently suspended.");
+                return View(model);
+            }
+
+            string roleName = user.RoleID == 2 ? "Admin" : "Student";
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.UserID.ToString()),
+                new Claim(ClaimTypes.Name, user.FullName),
+                new Claim(ClaimTypes.Email, user.UstEmail),
+                new Claim(ClaimTypes.Role, roleName)
+            };
+
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var principal = new ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
+            return RedirectToAction("Index", "ItemListings");
         }
 
         // POST: /Account/Logout
