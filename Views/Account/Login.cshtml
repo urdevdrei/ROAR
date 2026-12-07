@@ -1,0 +1,116 @@
+@model ROAR.Models.ViewModels.LoginViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In - ROAR</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            background-color: #ffffff;
+            color: #111111;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 580px;
+            padding: 20px;
+        }
+        .brand-title {
+            font-size: 2.3rem;
+            font-weight: 400;
+            line-height: 1.25;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .subtitle {
+            font-size: 1.45rem;
+            font-weight: 400;
+            text-align: center;
+            margin-bottom: 42px;
+        }
+        .form-wrapper {
+            max-width: 440px;
+            margin: 0 auto;
+        }
+        .roar-input {
+            border: 2px solid #111111;
+            border-radius: 0;
+            height: 44px;
+            box-shadow: none !important;
+        }
+        .roar-input:focus {
+            border-color: #FDB913;
+        }
+        .btn-roar-login {
+            border: 2px solid #111111;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #111111;
+            font-weight: 500;
+            padding: 6px 18px;
+            transition: all 0.15s ease-in-out;
+        }
+        .btn-roar-login:hover {
+            background-color: #FDB913;
+            border-color: #111111;
+            color: #111111;
+        }
+        .register-link {
+            color: #0d6efd;
+            text-decoration: none;
+        }
+        .register-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1 class="brand-title">
+            ROAR: Reuse, Offer, Acquire, Recycle<br />
+            for Thomasian Community!
+        </h1>
+        <h2 class="subtitle">Sign In to Your Account</h2>
+
+        <div class="form-wrapper">
+            <!-- Displays invalid credentials or suspended account messages -->
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+            <form asp-controller="Account" asp-action="Login" method="post">
+                <div class="mb-3">
+                    <label asp-for="UstEmail" class="form-label mb-1">UST Email</label>
+                    <input asp-for="UstEmail" class="form-control roar-input" autocomplete="username" />
+                    <span asp-validation-for="UstEmail" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-5">
+                    <label asp-for="Password" class="form-label mb-1">Password</label>
+                    <input asp-for="Password" type="password" class="form-control roar-input" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-2">
+                    <span class="small">
+                        Don’t have an account? Register <a asp-controller="Account" asp-action="Register" class="register-link">Here</a>
+                    </span>
+                    <button type="submit" class="btn btn-roar-login">Log In</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.20.0/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation-unobtrusive@4.0.0/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>
