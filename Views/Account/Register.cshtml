@@ -14,88 +14,185 @@
         body {
             margin: 0;
             background-color: #ffffff;
-            color: #111111;
+            color: #1a1a1a;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
+
+        /* Left Split Panel with Dimmed UST Photo */
         .split-left {
             position: relative;
             min-height: 100vh;
-            border-right: 1px solid #111111;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 3rem;
-            background-color: #ffffff;
+            overflow: hidden;
         }
+
+        .split-left::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(160deg, rgba(15, 15, 18, 0.52) 0%, rgba(15, 15, 18, 0.74) 100%),
+                url('/images/ust2.png') center center / cover no-repeat;
+            filter: saturate(75%) brightness(0.92);
+            z-index: 0;
+        }
+
         .hero-box {
-            background-color: #d9d9d9;
-            padding: 2.25rem 2.5rem;
-            max-width: 430px;
+            position: relative;
             z-index: 1;
+            background: rgba(17, 17, 20, 0.52);
+            backdrop-filter: blur(8px);
+            padding: 2.5rem 2.75rem;
+            max-width: 470px;
+            border-radius: 18px;
+            border-left: 6px solid #FDB913;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
         }
+
+        .brand-pill {
+            display: inline-block;
+            background-color: rgba(253, 185, 19, 0.18);
+            color: #FDB913;
+            border: 1px solid rgba(253, 185, 19, 0.45);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
         .hero-box h1 {
-            font-size: 2.35rem;
-            font-weight: 400;
-            line-height: 1.25;
-            margin: 0;
-            color: #111111;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.28;
+            margin: 0 0 12px 0;
+            color: #ffffff;
         }
+
+        .hero-box h1 span {
+            color: #FDB913;
+        }
+
+        .hero-sub {
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: #e4e4e7;
+            margin: 0;
+        }
+
+        /* Right Form Panel */
         .split-right {
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 3rem;
+            background-color: #ffffff;
+            border-top: 6px solid #FDB913;
         }
+
         .form-container {
             width: 100%;
-            max-width: 450px;
+            max-width: 430px;
         }
+
         .page-heading {
-            font-size: 2.25rem;
-            font-weight: 400;
-            text-align: center;
-            margin-bottom: 2rem;
-        }
-        .form-label {
-            font-size: 0.95rem;
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #111111;
             margin-bottom: 4px;
         }
-        .roar-input {
-            border: 2px solid #111111;
-            border-radius: 0;
-            height: 42px;
-            box-shadow: none !important;
+
+        .page-subheading {
+            font-size: 0.92rem;
+            color: #666666;
+            margin-bottom: 1.75rem;
         }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #333333;
+            margin-bottom: 5px;
+        }
+
+        .roar-input {
+            border: 1.5px solid #d6d9de;
+            border-radius: 10px;
+            height: 44px;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
         .roar-input:focus {
             border-color: #FDB913;
+            box-shadow: 0 0 0 3.5px rgba(253, 185, 19, 0.22);
         }
+
         .validation-msg {
-            font-size: 0.72rem;
+            font-size: 0.75rem;
             min-height: 16px;
             display: block;
             margin-top: 3px;
         }
+
         .btn-roar-create {
-            border: 2px solid #111111;
-            border-radius: 8px;
-            background-color: #ffffff;
-            color: #111111;
-            font-size: 0.95rem;
-            font-weight: 500;
-            padding: 7px 18px;
-            transition: background-color 0.15s ease-in-out;
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 10px;
+            background-color: #111111;
+            color: #FDB913;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            margin-top: 6px;
+            transition: background-color 0.18s ease, transform 0.1s ease;
         }
+
         .btn-roar-create:hover {
             background-color: #FDB913;
             color: #111111;
         }
+
+        .btn-roar-create:active {
+            transform: scale(0.99);
+        }
+
+        .login-footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.875rem;
+            color: #666666;
+        }
+
         .login-link {
-            color: #0d6efd;
+            color: #b87d00;
+            font-weight: 700;
             text-decoration: none;
         }
+
         .login-link:hover {
+            color: #111111;
             text-decoration: underline;
+        }
+
+        @@media (max-width: 767.98px) {
+            .split-left {
+                min-height: auto;
+                padding: 2.5rem 1.5rem;
+            }
+            .split-right {
+                min-height: auto;
+                padding: 2.5rem 1.5rem;
+                border-top: none;
+            }
         }
     </style>
 </head>
@@ -105,12 +202,16 @@
             <!-- Left Split Panel -->
             <div class="col-md-6 split-left">
                 <div class="hero-box">
+                    <span class="brand-pill">Thomasian Community Exchange</span>
                     <h1>
-                        ROAR: Reuse, Offer,<br />
+                        <span>ROAR</span>: Reuse, Offer,<br />
                         Acquire, Recycle<br />
                         for Thomasian<br />
                         Community!
                     </h1>
+                    <p class="hero-sub">
+                        Join fellow Thomasians in giving pre-loved uniforms, books, and campus essentials a second home.
+                    </p>
                 </div>
             </div>
 
@@ -118,42 +219,42 @@
             <div class="col-md-6 split-right">
                 <div class="form-container">
                     <h2 class="page-heading">Get Started</h2>
+                    <p class="page-subheading">Create your account using your official UST email.</p>
 
                     @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
                     {
-                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
                     }
 
                     <form asp-controller="Account" asp-action="Register" method="post">
                         <div class="mb-2">
                             <label asp-for="FullName" class="form-label">Full Name</label>
-                            <input asp-for="FullName" class="form-control roar-input" />
+                            <input asp-for="FullName" class="form-control roar-input" placeholder="Juan Dela Cruz" />
                             <span asp-validation-for="FullName" class="text-danger validation-msg"></span>
                         </div>
 
                         <div class="mb-2">
                             <label asp-for="UstEmail" class="form-label">UST Email</label>
-                            <input asp-for="UstEmail" class="form-control roar-input" />
+                            <input asp-for="UstEmail" class="form-control roar-input" placeholder="juan.delacruz.cics@ust.edu.ph" />
                             <span asp-validation-for="UstEmail" class="text-danger validation-msg"></span>
                         </div>
 
                         <div class="mb-2">
                             <label asp-for="StudentNumber" class="form-label">Student Number</label>
-                            <input asp-for="StudentNumber" class="form-control roar-input" />
+                            <input asp-for="StudentNumber" class="form-control roar-input" placeholder="2023123456" />
                             <span asp-validation-for="StudentNumber" class="text-danger validation-msg"></span>
                         </div>
 
-                        <div class="mb-4">
+                        <div class="mb-3">
                             <label asp-for="Password" class="form-label">Password</label>
-                            <input asp-for="Password" type="password" class="form-control roar-input" />
+                            <input asp-for="Password" type="password" class="form-control roar-input" placeholder="Create a strong password" />
                             <span asp-validation-for="Password" class="text-danger validation-msg"></span>
                         </div>
 
-                        <div class="d-flex justify-content-between align-items-center pt-2">
-                            <span class="small ms-auto me-4">
-                                Already have an account? <a asp-controller="Account" asp-action="Login" class="login-link">Login Here</a>
-                            </span>
-                            <button type="submit" class="btn btn-roar-create">Create Account</button>
+                        <button type="submit" class="btn btn-roar-create">Create Account</button>
+
+                        <div class="login-footer">
+                            Already have an account? <a asp-controller="Account" asp-action="Login" class="login-link">Login Here</a>
                         </div>
                     </form>
                 </div>
