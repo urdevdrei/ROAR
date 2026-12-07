@@ -1,0 +1,169 @@
+@model ROAR.Models.ViewModels.RegisterViewModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Get Started - ROAR</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            margin: 0;
+            background-color: #ffffff;
+            color: #111111;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .split-left {
+            position: relative;
+            min-height: 100vh;
+            border-right: 1px solid #111111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            background-color: #ffffff;
+            /* Optional: replace with url('/images/your-ust-bg.jpg') center/cover no-repeat */
+        }
+        .hero-box {
+            background-color: #d9d9d9;
+            padding: 2.25rem 2.5rem;
+            max-width: 430px;
+            z-index: 1;
+        }
+        .hero-box h1 {
+            font-size: 2.35rem;
+            font-weight: 400;
+            line-height: 1.25;
+            margin: 0;
+            color: #111111;
+        }
+        .split-right {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+        }
+        .form-container {
+            width: 100%;
+            max-width: 450px;
+        }
+        .page-heading {
+            font-size: 2.25rem;
+            font-weight: 400;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .form-label {
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+        .roar-input {
+            border: 2px solid #111111;
+            border-radius: 0;
+            height: 42px;
+            box-shadow: none !important;
+        }
+        .roar-input:focus {
+            border-color: #FDB913;
+        }
+        .validation-msg {
+            font-size: 0.72rem;
+            min-height: 16px;
+            display: block;
+            margin-top: 3px;
+        }
+        .btn-roar-create {
+            border: 2px solid #111111;
+            border-radius: 8px;
+            background-color: #ffffff;
+            color: #111111;
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 7px 18px;
+            transition: background-color 0.15s ease-in-out;
+        }
+        .btn-roar-create:hover {
+            background-color: #FDB913;
+            color: #111111;
+        }
+        .login-link {
+            color: #0d6efd;
+            text-decoration: none;
+        }
+        .login-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Left Split Panel -->
+            <div class="col-md-6 split-left">
+                <div class="hero-box">
+                    <h1>
+                        ROAR: Reuse, Offer,<br />
+                        Acquire, Recycle<br />
+                        for Thomasian<br />
+                        Community!
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="col-md-6 split-right">
+                <div class="form-container">
+                    <h2 class="page-heading">Get Started</h2>
+
+                    @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                    {
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+                    }
+
+                    <form asp-controller="Account" asp-action="Register" method="post">
+                        <div class="mb-2">
+                            <label asp-for="FullName" class="form-label">Full Name</label>
+                            <input asp-for="FullName" class="form-control roar-input" />
+                            <span asp-validation-for="FullName" class="text-danger validation-msg"></span>
+                        </div>
+
+                        <div class="mb-2">
+                            <label asp-for="UstEmail" class="form-label">UST Email</label>
+                            <input asp-for="UstEmail" class="form-control roar-input" />
+                            <span asp-validation-for="UstEmail" class="text-danger validation-msg"></span>
+                        </div>
+
+                        <div class="mb-2">
+                            <label asp-for="StudentNumber" class="form-label">Student Number</label>
+                            <input asp-for="StudentNumber" class="form-control roar-input" />
+                            <span asp-validation-for="StudentNumber" class="text-danger validation-msg"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Password" class="form-label">Password</label>
+                            <input asp-for="Password" type="password" class="form-control roar-input" />
+                            <span asp-validation-for="Password" class="text-danger validation-msg"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2">
+                            <span class="small ms-auto me-4">
+                                Already have an account? <a asp-controller="Account" asp-action="Login" class="login-link">Login Here</a>
+                            </span>
+                            <button type="submit" class="btn btn-roar-create">Create Account</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>
