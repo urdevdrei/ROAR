@@ -93,6 +93,7 @@ namespace ROAR.Models
         public ItemCondition? ItemCondition { get; set; }
         public ICollection<ItemImage>? ItemImages { get; set; }
         public ICollection<Transaction>? Transactions { get; set; }
+        public string? Images { get; internal set; }
     }
 
     [Table("item_images")]

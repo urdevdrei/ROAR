@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +7,7 @@ using ROAR.Models;
 
 namespace ROAR.Controllers
 {
+    [Authorize]
     public class ItemListingsController : Controller
     {
         private readonly AppDbContext _context;
@@ -15,23 +17,51 @@ namespace ROAR.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        // GET: /ItemListings/Index (Home Page)
+        public async Task<IActionResult> Index(int? categoryId, int? typeId, string? search)
         {
-            var listings = await _context.ItemListings
+            ViewBag.Categories = await _context.Categories.ToListAsync();
+            ViewBag.ListingTypes = await _context.ListingTypes.ToListAsync();
+            ViewBag.SelectedCategory = categoryId;
+            ViewBag.SelectedType = typeId;
+
+            var query = _context.ItemListings
                 .Include(i => i.Category)
                 .Include(i => i.ListingType)
                 .Include(i => i.ItemCondition)
                 .Include(i => i.User)
+                .AsQueryable();
+
+            if (categoryId.HasValue)
+            {
+                query = query.Where(i => i.CategoryID == categoryId.Value);
+            }
+
+            if (typeId.HasValue)
+            {
+                query = query.Where(i => i.ListingTypeID == typeId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(i => i.ItemName.Contains(search) || (i.Description != null && i.Description.Contains(search)));
+            }
+
+            var listings = await query
+                .OrderByDescending(i => i.ListingDate)
                 .ToListAsync();
+
             return View(listings);
         }
 
+        // GET: /ItemListings/Create
         public IActionResult Create()
         {
             PopulateDropdowns();
             return View();
         }
 
+        // POST: /ItemListings/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ItemListing itemListing)
@@ -49,6 +79,7 @@ namespace ROAR.Controllers
             return View(itemListing);
         }
 
+        // GET: /ItemListings/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
@@ -60,6 +91,7 @@ namespace ROAR.Controllers
             return View(itemListing);
         }
 
+        // POST: /ItemListings/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, ItemListing itemListing)
@@ -86,6 +118,7 @@ namespace ROAR.Controllers
             return View(itemListing);
         }
 
+        // GET: /ItemListings/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
@@ -101,6 +134,7 @@ namespace ROAR.Controllers
             return View(itemListing);
         }
 
+        // POST: /ItemListings/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)

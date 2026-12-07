@@ -1,0 +1,233 @@
+@model IEnumerable<ROAR.Models.ItemListing>
+@{
+    ViewData["Title"] = "Home";
+    var categories = ViewBag.Categories as List<ROAR.Models.Category> ?? new();
+    var types = ViewBag.ListingTypes as List<ROAR.Models.ListingType> ?? new();
+    int? selectedCategory = ViewBag.SelectedCategory;
+    int? selectedType = ViewBag.SelectedType;
+}
+
+<style>
+    .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 44px;
+        margin-bottom: 26px;
+    }
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1rem;
+    }
+    .roar-pill-select {
+        border: 1px solid #d0d0d0;
+        border-radius: 25px;
+        padding: 7px 38px 7px 20px;
+        font-size: 0.98rem;
+        background-color: #ffffff;
+        color: #111111;
+        min-width: 190px;
+        cursor: pointer;
+    }
+    .roar-pill-select:focus {
+        border-color: #FDB913;
+        box-shadow: none;
+        outline: none;
+    }
+    .section-heading {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 14px;
+    }
+    .item-card {
+        background-color: #ffffff;
+        border: 1px solid #dddddd;
+        border-radius: 8px;
+        padding: 8px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .item-img-box {
+        width: 100%;
+        height: 185px;
+        background-color: #efefef;
+        border: 1px solid #cccccc;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .item-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .placeholder-x {
+        width: 100%;
+        height: 100%;
+    }
+    .item-meta {
+        font-size: 0.98rem;
+        line-height: 1.32;
+        padding: 0 4px;
+    }
+    .status-available {
+        color: #2e7d32;
+        font-weight: 700;
+    }
+    .status-claimed {
+        color: #888888;
+        font-weight: 500;
+    }
+    .card-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 4px 4px 4px;
+    }
+    .btn-view-details {
+        border: 1px solid #333333;
+        border-radius: 6px;
+        background-color: #ffffff;
+        color: #111111;
+        font-size: 0.95rem;
+        padding: 4px 12px;
+        text-decoration: none;
+    }
+    .btn-view-details:hover {
+        background-color: #f3f3f3;
+        color: #111111;
+    }
+    .btn-claim-active {
+        background-color: #FDB913;
+        color: #111111;
+        font-weight: 700;
+        font-size: 0.95rem;
+        border: none;
+        border-radius: 6px;
+        padding: 5px 14px;
+        text-decoration: none;
+    }
+    .btn-claim-active:hover {
+        background-color: #e5a50a;
+        color: #111111;
+    }
+    .btn-claim-disabled {
+        background-color: #dddddd;
+        color: #777777;
+        font-weight: 700;
+        font-size: 0.95rem;
+        border: none;
+        border-radius: 6px;
+        padding: 5px 14px;
+        cursor: not-allowed;
+    }
+</style>
+
+<!-- Filter Bar -->
+<form method="get" asp-controller="ItemListings" asp-action="Index" class="filter-bar">
+    <div class="filter-group">
+        <label for="categoryFilter">Filter by Category:</label>
+        <select id="categoryFilter" name="categoryId" class="form-select roar-pill-select" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            @foreach (var cat in categories)
+            {
+                <option value="@cat.CategoryID" selected="@(selectedCategory == cat.CategoryID)">
+                    @cat.CategoryName
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label for="typeFilter">Type:</label>
+        <select id="typeFilter" name="typeId" class="form-select roar-pill-select" onchange="this.form.submit()">
+            <option value="">All Types</option>
+            @foreach (var t in types)
+            {
+                <option value="@t.ListingTypeID" selected="@(selectedType == t.ListingTypeID)">
+                    @t.TypeName
+                </option>
+            }
+        </select>
+    </div>
+</form>
+
+<h2 class="section-heading">Newly Added Items!</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-light border text-muted">
+        No items found. Click <strong>+ Post Item</strong> in the top bar to list the first item!
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var item in Model)
+        {
+            var statusName = item.ListingStatus ?? "Available";
+            bool isAvailable = statusName.Equals("Available", StringComparison.OrdinalIgnoreCase);
+            var primaryImage = item.Images;
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="item-card">
+                    <div>
+                        <div class="item-img-box">
+                            @if (!string.IsNullOrEmpty(primaryImage))
+                            {
+                                <img src="@primaryImage" alt="@item.ItemName" />
+                            }
+                            else
+                            {
+                                <svg class="placeholder-x" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                    <line x1="0" y1="0" x2="100" y2="100" stroke="#cccccc" stroke-width="0.6" />
+                                    <line x1="100" y1="0" x2="0" y2="100" stroke="#cccccc" stroke-width="0.6" />
+                                </svg>
+                            }
+                        </div>
+
+                        <div class="item-meta">
+                            <div>Item Name: @item.ItemName</div>
+                            <div>Category: @(item.Category?.CategoryName ?? "Uncategorized")</div>
+                            <div>Type: @(item.ListingType?.TypeName ?? "Reuse")</div>
+                            <div>
+                                Status:
+                                @if (isAvailable)
+                                {
+                                    <span class="status-available">@statusName</span>
+                                }
+                                else
+                                {
+                                    <span class="status-claimed">@statusName</span>
+                                }
+                            </div>
+                            <div>Posted on: @item.ListingDate.ToString("MMM. dd, yyyy h:mmtt")</div>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <a asp-controller="ItemListings" asp-action="Details" asp-route-id="@item.ListingID"
+                           class="btn-view-details">View Details</a>
+
+                        @if (isAvailable)
+                        {
+                            <a asp-controller="ItemListings" asp-action="Claim" asp-route-id="@item.ListingID"
+                               class="btn-claim-active">Claim</a>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn-claim-disabled" disabled>Claim</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

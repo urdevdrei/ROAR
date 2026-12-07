@@ -5,68 +5,311 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ROAR</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/ROAR.styles.css" asp-append-version="true" />
+    <style>
+        :root {
+            --roar-black: #111111;
+            --roar-gold: #FDB913;
+            --roar-bg: #FAFAFA;
+        }
+        body {
+            background-color: var(--roar-bg);
+            color: var(--roar-black);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+        }
+        /* Top Black Header */
+        .roar-topbar {
+            background-color: var(--roar-black);
+            border-bottom: 2px solid var(--roar-gold);
+            height: 58px;
+            padding: 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+        .roar-brand {
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .roar-brand:hover {
+            color: var(--roar-gold);
+        }
+        .roar-brand-divider {
+            display: inline-block;
+            width: 3px;
+            height: 18px;
+            background-color: var(--roar-gold);
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .roar-search-form {
+            position: relative;
+            width: 240px;
+        }
+        .roar-search-input {
+            background-color: #2b2b2b;
+            border: 1px solid #555555;
+            border-radius: 20px;
+            color: #ffffff;
+            font-size: 0.85rem;
+            padding: 5px 34px 5px 14px;
+            width: 100%;
+            outline: none;
+        }
+        .roar-search-input::placeholder {
+            color: #bbbbbb;
+        }
+        .roar-search-input:focus {
+            border-color: var(--roar-gold);
+        }
+        .roar-search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--roar-gold);
+            padding: 0;
+            cursor: pointer;
+        }
+        .btn-post-item {
+            background-color: var(--roar-gold);
+            color: var(--roar-black);
+            font-weight: 700;
+            font-size: 0.85rem;
+            border-radius: 20px;
+            padding: 6px 16px;
+            text-decoration: none;
+            border: none;
+            white-space: nowrap;
+        }
+        .btn-post-item:hover {
+            background-color: #e5a50a;
+            color: var(--roar-black);
+        }
+        .profile-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            border: 2px solid var(--roar-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--roar-black);
+            padding: 0;
+        }
+
+        /* Main Workspace Wrapper */
+        .roar-workspace {
+            display: flex;
+            flex: 1;
+        }
+
+        /* Left Icon Sidebar */
+        .roar-sidebar {
+            width: 58px;
+            background-color: #ffffff;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 14px;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+        .sidebar-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888888;
+            text-decoration: none;
+            border: 1.5px solid transparent;
+            transition: all 0.15s ease;
+        }
+        .sidebar-link:hover {
+            color: var(--roar-black);
+            background-color: #f4f4f4;
+        }
+        .sidebar-link.active {
+            background-color: #FFF8E1;
+            border-color: var(--roar-gold);
+            color: var(--roar-black);
+        }
+
+        /* Main Page Content */
+        .roar-content {
+            flex: 1;
+            padding: 24px 32px 48px 32px;
+        }
+
+        /* Bottom Black Footer */
+        .roar-footer {
+            background-color: var(--roar-black);
+            border-top: 2px solid var(--roar-gold);
+            color: #ffffff;
+            padding: 18px 36px;
+            font-size: 0.85rem;
+        }
+        .roar-footer-brand {
+            color: var(--roar-gold);
+            font-weight: 800;
+            font-size: 1.05rem;
+            margin-right: 14px;
+        }
+        .roar-footer-links a {
+            color: var(--roar-gold);
+            text-decoration: none;
+            margin-left: 28px;
+            font-weight: 500;
+        }
+        .roar-footer-links a:hover {
+            text-decoration: underline;
+        }
+        .roar-footer-bottom {
+            margin-top: 14px;
+            font-size: 0.78rem;
+            color: #dddddd;
+        }
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="ItemListings" asp-action="Index">ROAR</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="ItemListings" asp-action="Index">Browse Items</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    }
 
-                    <ul class="navbar-nav ms-auto">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <span class="nav-link text-dark">Hello, @User.Identity.Name!</span>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-link nav-link text-dark">Logout</button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Login</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Register</a>
-                            </li>
-                        }
-                    </ul>
-                </div>
+    <!-- Top Navigation Bar -->
+    <header class="roar-topbar">
+        <a asp-controller="ItemListings" asp-action="Index" class="roar-brand">
+            ROAR <span class="roar-brand-divider"></span>
+        </a>
+
+        <div class="topbar-right">
+            <form asp-controller="ItemListings" asp-action="Index" method="get" class="roar-search-form">
+                <input type="text" name="search" value="@Context.Request.Query["search"]"
+                       class="roar-search-input" placeholder="Search Items...." />
+                <button type="submit" class="roar-search-btn" title="Search">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+            </form>
+
+            <a asp-controller="ItemListings" asp-action="Create" class="btn-post-item">+ Post Item</a>
+
+            <div class="dropdown">
+                <button class="profile-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Account">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                    </svg>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li class="px-3 py-1 small text-muted">@User.Identity?.Name</li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item small" asp-controller="Account" asp-action="Summary">Account Summary</a>
+                    </li>
+                    <li>
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                            <button type="submit" class="dropdown-item small text-danger">Log Out</button>
+                        </form>
+                    </li>
+                </ul>
             </div>
-        </nav>
+        </div>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <!-- Main Body with Left Sidebar -->
+    <div class="roar-workspace">
+        <aside class="roar-sidebar">
+            <!-- Home -->
+            <a asp-controller="ItemListings" asp-action="Index"
+               class="sidebar-link @(currentController == "ItemListings" && currentAction == "Index" ? "active" : "")"
+               title="Home">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+            </a>
+
+            <!-- Browse / Cart -->
+            <a asp-controller="ItemListings" asp-action="Browse"
+               class="sidebar-link @(currentAction == "Browse" ? "active" : "")"
+               title="Browse Items">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+            </a>
+
+            <!-- Post New Item -->
+            <a asp-controller="ItemListings" asp-action="Create"
+               class="sidebar-link @(currentAction == "Create" ? "active" : "")"
+               title="Post Item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+            </a>
+
+            <!-- My Listings / Tags -->
+            <a asp-controller="Account" asp-action="Summary"
+               class="sidebar-link @(currentController == "Account" ? "active" : "")"
+               title="My Listings & Claims">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+            </a>
+        </aside>
+
+        <main role="main" class="roar-content">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            © 2026 - ROAR - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <!-- Footer -->
+    <footer class="roar-footer">
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <span class="roar-footer-brand">ROAR</span>
+                <span>Campus reuse. Shared by Thomasians.</span>
+            </div>
+            <div class="roar-footer-links">
+                <a href="#">Guidelines</a>
+                <a asp-controller="ItemListings" asp-action="Index">Categories</a>
+                <a href="#">Campus Drop-off</a>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center roar-footer-bottom">
+            <span>&copy; 2026 ROAR. All rights reserved.</span>
+            <span>University of Santo Tomas campus community</span>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
