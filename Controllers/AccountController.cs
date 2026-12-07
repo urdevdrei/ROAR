@@ -209,7 +209,7 @@ namespace ROAR.Controllers
             if (user == null)
                 return RedirectToAction(nameof(Login));
 
-            return View(user);
+            return View("Edit", user);
         }
 
         // POST: /Account/EditProfile
@@ -229,12 +229,24 @@ namespace ROAR.Controllers
             if (string.IsNullOrWhiteSpace(FullName) || string.IsNullOrWhiteSpace(StudentNumber))
             {
                 ModelState.AddModelError(string.Empty, "Full Name and Student Number are required.");
-                return View(user);
+                return View("Edit", user);
             }
 
             user.FullName = FullName.Trim();
             user.StudentNumber = StudentNumber.Trim();
             await _context.SaveChangesAsync();
+
+            // Refresh authentication cookie so User.Identity.Name updates immediately
+            string roleName = user.RoleID == 2 ? "Admin" : "Student";
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.UserID.ToString()),
+                new Claim(ClaimTypes.Name, user.FullName),
+                new Claim(ClaimTypes.Email, user.UstEmail),
+                new Claim(ClaimTypes.Role, roleName)
+            };
+            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 
             TempData["SuccessMessage"] = "Profile updated successfully!";
             return RedirectToAction(nameof(Profile));
