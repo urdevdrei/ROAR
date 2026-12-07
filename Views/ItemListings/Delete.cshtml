@@ -1,0 +1,78 @@
+@model ROAR.Models.ItemListing
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Delete Item Listing";
+}
+
+<style>
+    .delete-container {
+        max-width: 720px;
+    }
+    .page-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: #111111;
+    }
+    .roar-panel {
+        border: 1.5px solid #222222;
+        border-radius: 6px;
+        background-color: #ffffff;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+        line-height: 1.55;
+    }
+    .form-footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+    }
+    .btn-roar-action {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #111111;
+        font-size: 0.98rem;
+        font-weight: 500;
+        padding: 7px 18px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .btn-roar-action:hover {
+        background-color: #FDB913;
+        color: #111111;
+    }
+    .btn-roar-danger:hover {
+        background-color: #ffdddd;
+        color: #a10000;
+        border-color: #a10000;
+    }
+</style>
+
+<div class="delete-container">
+    <h1 class="page-title">Confirm Delete Listing</h1>
+
+    <div class="roar-panel">
+        <p class="fw-semibold text-danger mb-3">
+            Are you sure you want to delete this item listing? This action cannot be undone.
+        </p>
+
+        <div><strong>Item Name:</strong> @Model.ItemName</div>
+        <div><strong>Category:</strong> @(Model.Category?.CategoryName ?? "Uncategorized")</div>
+        <div><strong>Type:</strong> @(Model.ListingType?.TypeName ?? "N/A")</div>
+        <div><strong>Condition:</strong> @(Model.ItemCondition?.ConditionName ?? "N/A")</div>
+        <div><strong>Quantity:</strong> @Model.Quantity</div>
+        <div><strong>Description:</strong> @(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)</div>
+    </div>
+
+    <form asp-controller="ItemListings" asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ListingID" />
+
+        <div class="form-footer-actions">
+            <button type="submit" class="btn-roar-action btn-roar-danger">Confirm Delete</button>
+            <a asp-controller="Account" asp-action="Profile" class="btn-roar-action">Cancel</a>
+        </div>
+    </form>
+</div>

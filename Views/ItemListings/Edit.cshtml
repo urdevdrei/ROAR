@@ -1,0 +1,115 @@
+@model ROAR.Models.ItemListing
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Edit Item Listing";
+}
+
+<style>
+    .edit-container {
+        max-width: 780px;
+    }
+    .page-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 18px;
+        color: #111111;
+    }
+    .field-label {
+        font-size: 0.98rem;
+        font-weight: 500;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .roar-input {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        padding: 7px 14px;
+        font-size: 0.95rem;
+        width: 100%;
+    }
+    .roar-input:focus {
+        border-color: #FDB913;
+        box-shadow: 0 0 0 0.15rem rgba(253, 185, 19, 0.25);
+        outline: none;
+    }
+    .form-footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 16px;
+        margin-top: 20px;
+    }
+    .btn-roar-action {
+        border: 1.5px solid #222222;
+        border-radius: 8px;
+        background-color: #ffffff;
+        color: #111111;
+        font-size: 0.98rem;
+        font-weight: 500;
+        padding: 7px 18px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .btn-roar-action:hover {
+        background-color: #FDB913;
+        color: #111111;
+    }
+</style>
+
+<div class="edit-container">
+    <h1 class="page-title">Edit Item Listing</h1>
+
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+    <form asp-controller="ItemListings" asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="ListingID" />
+        <input type="hidden" asp-for="UserID" />
+        <input type="hidden" asp-for="ListingDate" />
+        <input type="hidden" asp-for="Images" />
+
+        <div class="mb-3">
+            <label asp-for="ItemName" class="field-label">Item Name:</label>
+            <input asp-for="ItemName" class="roar-input" required />
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label asp-for="CategoryID" class="field-label">Category:</label>
+                <select asp-for="CategoryID" asp-items="ViewBag.CategoryID" class="roar-input"></select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ListingTypeID" class="field-label">Listing Type:</label>
+                <select asp-for="ListingTypeID" asp-items="ViewBag.ListingTypeID" class="roar-input"></select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ItemConditionID" class="field-label">Condition:</label>
+                <select asp-for="ItemConditionID" asp-items="ViewBag.ItemConditionID" class="roar-input"></select>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label asp-for="Quantity" class="field-label">Quantity:</label>
+                <input asp-for="Quantity" type="number" min="1" class="roar-input" required />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ListingStatus" class="field-label">Status:</label>
+                <select asp-for="ListingStatus" class="roar-input">
+                    <option value="Available">Available</option>
+                    <option value="Claimed">Claimed</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="field-label">Description:</label>
+            <textarea asp-for="Description" rows="4" class="roar-input"></textarea>
+        </div>
+
+        <div class="form-footer-actions">
+            <button type="submit" class="btn-roar-action">Save Changes</button>
+            <a asp-controller="Account" asp-action="Profile" class="btn-roar-action">Cancel</a>
+        </div>
+    </form>
+</div>
