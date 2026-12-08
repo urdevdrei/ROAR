@@ -235,62 +235,6 @@ namespace ROAR.Migrations
                 })
                 .Annotation("MySql:CharSet", "utf8mb4");
 
-            migrationBuilder.CreateTable(
-                name: "meetup_details",
-                columns: table => new
-                {
-                    MeetupID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    TransactionID = table.Column<int>(type: "int", nullable: false),
-                    CampusLocation = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    ScheduledDateTime = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    MeetupStatus = table.Column<string>(type: "varchar(30)", maxLength: 30, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_meetup_details", x => x.MeetupID);
-                    table.ForeignKey(
-                        name: "FK_meetup_details_transactions_TransactionID",
-                        column: x => x.TransactionID,
-                        principalTable: "transactions",
-                        principalColumn: "TransactionID",
-                        onDelete: ReferentialAction.Cascade);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
-            migrationBuilder.CreateTable(
-                name: "notifications",
-                columns: table => new
-                {
-                    NotificationID = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.IdentityColumn),
-                    UserID = table.Column<int>(type: "int", nullable: false),
-                    TransactionID = table.Column<int>(type: "int", nullable: false),
-                    NotificationMessage = table.Column<string>(type: "varchar(255)", maxLength: 255, nullable: false)
-                        .Annotation("MySql:CharSet", "utf8mb4"),
-                    IsRead = table.Column<bool>(type: "tinyint(1)", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_notifications", x => x.NotificationID);
-                    table.ForeignKey(
-                        name: "FK_notifications_transactions_TransactionID",
-                        column: x => x.TransactionID,
-                        principalTable: "transactions",
-                        principalColumn: "TransactionID",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_notifications_users_UserID",
-                        column: x => x.UserID,
-                        principalTable: "users",
-                        principalColumn: "UserID",
-                        onDelete: ReferentialAction.Restrict);
-                })
-                .Annotation("MySql:CharSet", "utf8mb4");
-
             migrationBuilder.InsertData(
                 table: "account_statuses",
                 columns: new[] { "AccountStatusID", "StatusName" },
@@ -369,22 +313,6 @@ namespace ROAR.Migrations
                 column: "UserID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_meetup_details_TransactionID",
-                table: "meetup_details",
-                column: "TransactionID",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_notifications_TransactionID",
-                table: "notifications",
-                column: "TransactionID");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_notifications_UserID",
-                table: "notifications",
-                column: "UserID");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_transactions_ClaimerID",
                 table: "transactions",
                 column: "ClaimerID");
@@ -410,12 +338,6 @@ namespace ROAR.Migrations
         {
             migrationBuilder.DropTable(
                 name: "item_images");
-
-            migrationBuilder.DropTable(
-                name: "meetup_details");
-
-            migrationBuilder.DropTable(
-                name: "notifications");
 
             migrationBuilder.DropTable(
                 name: "transactions");
